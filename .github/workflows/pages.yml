@@ -1,5 +1,6 @@
 # Demo siteyi GitHub Pages’te yayınlar (repo adıyla alt klasörde, arama motorlarına kapalı).
-# PHP paneli Pages'e gönderilmez; panel sunucu (docker compose) kurulunca çalışır.
+# Pages sunucu çalıştıramaz: uygulama derlenir, sayfaların ilk içerikli hâli scripts/onizleme.mjs ile HTML'e kaydedilir.
+# Panel ve sonsuz kaydırma yalnız gerçek sunucuda (docker compose) çalışır.
 name: GitHub Pages
 on:
   push:
@@ -22,13 +23,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Siteyi üret
-        run: node build.mjs
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Uygulamayı derle
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+      - name: Önizleme sayfalarını üret
+        run: node scripts/onizleme.mjs
         env:
           BASE: /${{ github.event.repository.name }}/
-          NOINDEX: '1'
-          PAGES: '1'
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

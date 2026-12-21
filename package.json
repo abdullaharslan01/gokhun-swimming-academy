@@ -1,0 +1,24 @@
+{
+  "name": "gokhun-swimming",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Gökhun Swimming: Ankara yüzme dersi sitesi ve içerik paneli (Next.js, SSR)",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "sifre": "node scripts/sifre.mjs",
+    "onizleme": "node scripts/onizleme.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6"
+  },
+  "type": "module"
+}

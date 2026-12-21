@@ -1,6 +1,6 @@
 #!/bin/sh
-# GitHub Actions dosyaları gönderdikten sonra sunucuda çalışır: konteynerleri yeniler.
-# data/ klasörüne dokunmaz. Otomatik yedek yok (kullanıcı kararı, 22.10.2026); elle almak için docker/yedekle.sh.
+# Sunucuda kod güncellendikten sonra çalışır: uygulamayı yeniden derleyip konteynerleri yeniler.
+# data/ klasörüne (içerik, panelden yüklenen fotoğraf/videolar, panel şifresi) DOKUNMAZ. Elle yedek: docker/yedekle.sh
 set -eu
 cd "$(dirname "$0")/.."
 docker compose up -d --build --remove-orphans

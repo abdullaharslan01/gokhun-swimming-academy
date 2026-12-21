@@ -1,0 +1,10 @@
+.git
+.next
+node_modules
+data
+dist
+yedekler
+docs
+.env
+.claude
+*.log

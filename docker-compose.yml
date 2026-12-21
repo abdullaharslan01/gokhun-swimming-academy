@@ -1,5 +1,5 @@
-# Gökhun Swimming: statik site (dist/) + küçük PHP paneli (/panel/).
-# Önce siteyi üret: node build.mjs   → sonra: docker compose up -d
+# Gökhun Swimming: Next.js uygulaması (app) + önünde Caddy (HTTPS, sıkıştırma, yüklenen dosyalar).
+# İlk kurulum: docker compose up -d --build  →  docker compose exec app node scripts/sifre.mjs
 services:
   web:
     image: caddy:2.10-alpine
@@ -13,19 +13,25 @@ services:
       CADDY_TLS: ${CADDY_TLS:-}
     volumes:
       - ./docker/caddy:/etc/caddy:ro
-      - ./dist:/srv/www:ro
-      - ./data:/srv/data:ro
+      - ./data/uploads:/srv/uploads:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
-      - php
+      - app
 
-  php:
-    build: ./docker/php
+  app:
+    build: .
     restart: unless-stopped
+    environment:
+      DATA_DIR: /data
+      NOINDEX: ${NOINDEX:-}
     volumes:
-      - ./dist:/srv/www:ro
-      - ./data:/srv/data
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/robots.txt"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
 volumes:
   caddy_data:

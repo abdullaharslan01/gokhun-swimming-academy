@@ -1,4 +1,4 @@
-// Blog yazıları. Her yazı /blog/<slug>/ adresinde statik sayfa olarak üretilir (build.mjs).
+// Blog yazılarının ilk hâli. Sunucuda data/icerik.json oluşunca yazılar panelden yönetilir (lib/tohum.js bunları ilk içeriğe çevirir).
 // Kapaklar: Unsplash Lisansı (ücretsiz, ticari kullanım serbest). kapak verilmezse img/blog/<slug>.jpg
 // "cevap": yazının başındaki kısa yanıt kutusu (Google öne çıkan snippet ve yapay zekâ cevapları için).
 // "sss": yazının sonundaki sorular; FAQPage şemasına da girer.

@@ -1,18 +1,7 @@
 #!/bin/sh
-# VPS'te siteyi günceller. data/ klasörüne (panelden yüklenen foto/videolar, ayarlar) DOKUNMAZ. Otomatik yedek almaz.
-# Kullanım (sunucuda, proje klasöründe):  ./scripts/yayinla.sh
+# VPS'te siteyi günceller (git ile). data/ klasörüne dokunmaz. Kullanım (sunucuda, proje klasöründe): ./scripts/yayinla.sh
 set -eu
 cd "$(dirname "$0")/.."
-
 echo "› Kod güncelleniyor"
 git pull --ff-only
-
-echo "› Site üretiliyor (bağımlılık yok, yalnız Node)"
-node build.mjs
-
-echo "› Konteynerler yenileniyor"
-docker compose up -d --build
-# Caddyfile değişmiş olabilir; yeniden yükle
-docker compose exec -T web caddy reload --config /etc/caddy/Caddyfile
-
-echo "✓ Yayında. Veriler data/ klasöründe korunuyor."
+exec ./scripts/sunucu-guncelle.sh

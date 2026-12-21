@@ -1,48 +1,35 @@
 {$SITE_ADDRESS::80} {
 	# Sunucuda .env → CADDY_TLS="tls internal": Cloudflare (SSL modu Full) ile sunucu arası şifreli bağlantı.
 	{$CADDY_TLS}
-	root * /srv/www
 	encode zstd gzip
 
 	# www → ana alan adı (tek kanonik adres). Alan adı .env'deki ANA_ALAN değişkeninden gelir.
 	@www host www.{$ANA_ALAN:ornek.invalid}
 	redir @www https://{$ANA_ALAN:ornek.invalid}{uri} 301
 
-	# Panel yüklemeleri: video en fazla 100 MB (biraz pay bırakıldı); diğer her istek küçük gövdeli olmalı
-	@panelApi path /panel/api.php
-	request_body @panelApi {
-		max_size 110MB
+	# Panel yüklemeleri: video en çok 400 MB; diğer istekler (blog kaydı dahil) küçük
+	@yukle path /api/panel/yukle/*
+	request_body @yukle {
+		max_size 420MB
 	}
-	@diger not path /panel/api.php
+	@diger not path /api/panel/yukle/*
 	request_body @diger {
-		max_size 64KB
+		max_size 8MB
 	}
 
-	# Panelin yazdığı veri: medya listesi ve yüklenen dosyalar (PHP burada asla çalışmaz)
-	handle /medya.json {
-		root * /srv/data
-		header Cache-Control "no-cache"
-		file_server
-	}
+	# Panelden yüklenen dosyalar doğrudan diskten (video ileri sarma / Range desteğiyle)
 	handle_path /uploads/* {
-		root * /srv/data/uploads
+		root * /srv/uploads
 		header Cache-Control "public, max-age=31536000, immutable"
 		header X-Content-Type-Options nosniff
 		file_server
 	}
 
-	# Panel: yalnız api.php çalışır; arama motorlarına kapalı, kendi sıkı güvenlik politikası var
 	header /panel/* {
 		X-Robots-Tag "noindex, nofollow"
 		Cache-Control "no-store"
-		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 	}
-	@php path /panel/api.php
-	php_fastcgi @php php:9000
-
-	header /fonts/* Cache-Control "public, max-age=2592000"
-	header /img/* Cache-Control "public, max-age=604800"
-	header /video/* Cache-Control "public, max-age=2592000"
 	header {
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
@@ -51,13 +38,13 @@
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 		Strict-Transport-Security "max-age=31536000"
 		-Server
+		-X-Powered-By
 	}
 
-	redir /index.html / 301
-	file_server
-
-	handle_errors 404 {
-		rewrite * /404.html
-		file_server
+	# Geri kalan her şey Next.js uygulamasına (sayfalar sunucuda üretilir)
+	handle {
+		reverse_proxy app:3000 {
+			flush_interval -1
+		}
 	}
 }
