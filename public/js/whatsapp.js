@@ -57,6 +57,15 @@
     govde.append(k); asagi();
   };
 
+  // Yazma kutusu yalnız yazı beklenen adımda görünür (isim, soru, not); düğmeyle cevaplanan adımlarda kapalıdır
+  const yaz = (ipucu) => {
+    form.hidden = false;
+    girdi.placeholder = ipucu;
+    asagi();
+    if (!matchMedia('(max-width: 640px)').matches) girdi.focus({ preventScroll: true });
+  };
+  const yazma = () => { girdi.value = ''; girdi.blur(); form.hidden = true; };
+
   const mesaj = () => {
     const s = ['Merhaba Gökhun Hoca, web sitenizden yazıyorum.'];
     if (t.kim) s.push(`• Ders: ${t.kim === KIM[1] ? 'Kendim için (kadın öğrenci)' : t.kim}`);
@@ -68,7 +77,8 @@
     if (t.zaman) s.push(`• Uygun zaman: ${t.zaman}`);
     if (t.isim) s.push(`• İsim: ${t.isim}`);
     if (t.not) s.push(`• Not: ${t.not}`);
-    s.push('', 'Ders programı ve ücretler hakkında bilgi alabilir miyim?');
+    if (t.soru) s.push(`• Sorum: ${t.soru}`);
+    else s.push('', 'Ders programı ve ücretler hakkında bilgi alabilir miyim?');
     return s.join('\n');
   };
   const waUrl = (m) => `https://wa.me/${numara}?text=${encodeURIComponent(m)}`;
@@ -77,7 +87,7 @@
     if (adim === 'kim') {
       await bot('Ders kimin için olacak?');
       hizli(KIM, (s) => {
-        if (s === KIM[3]) { adim = 'isim'; return sor(); }
+        if (s === KIM[3]) { adim = 'soru'; return sor(); }
         t.kim = s;
         if (s === KIM[1]) t.egitmen = EGITMEN[0];
         adim = s === KIM[2] ? 'yas' : 'seviye'; sor();
@@ -105,24 +115,32 @@
     } else if (adim === 'zaman') {
       await bot('Hangi zamanlar size uygun?');
       hizli(ZAMAN, (s) => { t.zaman = s; adim = 'isim'; sor(); });
+    } else if (adim === 'soru') {
+      await bot('Tabii, sorunuzu aşağıya yazın 👇');
+      yaz('Sorunuz…');
     } else if (adim === 'isim') {
       await bot('Size nasıl hitap edelim? İsminizi aşağıya yazabilirsiniz (isteğe bağlı).');
-      hizli(['Geç'], () => { adim = 'ozet'; sor(); });
-      girdi.placeholder = 'İsminiz…';
-      if (!matchMedia('(max-width: 640px)').matches) girdi.focus({ preventScroll: true });
+      hizli(['Geç'], () => { yazma(); adim = 'ozet'; sor(); });
+      yaz('İsminiz…');
     } else if (adim === 'ozet') {
-      girdi.placeholder = 'Eklemek istediğiniz bir not…';
       const m = mesaj();
       await bot('Teşekkürler! Mesajınız hazır 👇', m);
       const k = document.createElement('div');
       k.className = 'wa__hizli';
       const bas = document.createElement('button');
       bas.type = 'button'; bas.textContent = 'Baştan başla';
-      bas.onclick = () => { k.remove(); Object.keys(t).forEach((x) => delete t[x]); adim = 'kim'; sor(); };
+      bas.onclick = () => { k.remove(); yazma(); Object.keys(t).forEach((x) => delete t[x]); adim = 'kim'; sor(); };
       const git = document.createElement('a');
       git.className = 'btn btn--wa'; git.href = waUrl(m); git.target = '_blank'; git.rel = 'noopener';
       git.textContent = 'WhatsApp’ta gönder →';
-      k.append(bas, git);
+      k.append(bas);
+      if (!t.not && !t.soru) {
+        const not = document.createElement('button');
+        not.type = 'button'; not.textContent = 'Not ekle';
+        not.onclick = () => { not.remove(); adim = 'not'; yaz('Eklemek istediğiniz not…'); };
+        k.append(not);
+      }
+      k.append(git);
       govde.append(k); asagi();
     }
   };
@@ -178,17 +196,13 @@
     e.preventDefault();
     const v = girdi.value.trim();
     if (!v) return;
-    girdi.value = '';
+    yazma();
     balon(v, 'giden');
-    if (adim === 'isim') {
-      t.isim = v.slice(0, 60);
-      govde.querySelectorAll('.wa__hizli').forEach((q) => q.remove());
-      adim = 'ozet'; sor();
-      return;
-    }
-    // Serbest mesaj: toplanan bilgilerle birlikte doğrudan WhatsApp'a
-    t.not = v.slice(0, 500);
-    open(waUrl(mesaj()), '_blank', 'noopener');
+    govde.querySelectorAll('.wa__hizli').forEach((q) => q.remove());
+    if (adim === 'soru') { t.soru = v.slice(0, 500); adim = 'isim'; }
+    else if (adim === 'isim') { t.isim = v.slice(0, 60); adim = 'ozet'; }
+    else { t.not = v.slice(0, 500); adim = 'ozet'; }
+    sor();
   });
 
   try {

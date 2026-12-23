@@ -145,10 +145,10 @@ function WaPencere({ tur = '' }) {
           <button className="wa__kapat" type="button" aria-label="Sohbeti kapat" data-wa-kapat="">×</button>
         </header>
         <div className="wa__govde" data-wa-govde="" aria-live="polite" />
-        <form className="wa__alt" data-wa-form="">
+        <form className="wa__alt" data-wa-form="" hidden>
           <label className="gizli" htmlFor="wa-girdi">Mesajınız</label>
           <input id="wa-girdi" name="mesaj" autoComplete="off" placeholder="Bir mesaj yazın…" data-wa-girdi="" />
-          <button className="wa__gonder" type="submit" aria-label="WhatsApp’ta gönder"><Ik ad="send" /></button>
+          <button className="wa__gonder" type="submit" aria-label="Gönder"><Ik ad="send" /></button>
         </form>
         <a className="wa__dogrudan" href={waLink(site.whatsapp)} target="_blank" rel="noopener">Doğrudan WhatsApp’ı aç →</a>
       </section>
