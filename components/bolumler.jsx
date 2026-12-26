@@ -1,10 +1,11 @@
 // Sayfalarda tekrar eden bölümler ve kartlar. Tarayıcıdaki davranışlar (şerit okları, ışık kutusu, video oynatma)
 // public/js/site.js'te; buradaki data-* nitelikleri onun bağlandığı yerler.
 import { icerik } from '@/lib/depo';
-import { tarihYaz, harfler, SEVIYE_ADI } from '@/lib/yardimci';
-import { Ik, Logo, WaDugme } from './kabuk';
+import { yuklenmis, ornekVar } from '@/lib/akis';
+import { tarihYaz, harfler, yayinda, okumaDakika, SEVIYE_ADI } from '@/lib/yardimci';
+import { Ik, Logo, WaDugme, fotoSet } from './kabuk';
 
-export const yayindakiYazilar = () => icerik().yazilar.filter((y) => !y.taslak).sort((a, b) => (b.tarih || '').localeCompare(a.tarih || ''));
+export const yayindakiYazilar = () => icerik().yazilar.filter(yayinda).sort((a, b) => (b.tarih || '').localeCompare(a.tarih || ''));
 
 // Yatay şerit: kaydırma çubuğu yok, iki yanda oklar (site.js davranışı bağlar)
 export const Serit = ({ children }) => (
@@ -32,12 +33,12 @@ export function YaziKarti({ y, filtreli = false }) {
   return (
     <article className="yazi-kart" data-kat={filtreli ? y.kategori : undefined}>
       <a href={`/blog/${y.slug}/`}>
-        <span className="yazi-kart__gorsel"><img src={y.kapak} alt="" loading="lazy" width="640" height="400" /></span>
+        <span className="yazi-kart__gorsel"><img src={y.kapak} srcSet={fotoSet(y.kapak)} sizes="(max-width: 600px) 92vw, 400px" alt="" loading="lazy" width="640" height="400" /></span>
         <span className="yazi-kart__ic">
           <span className="etiket">{y.kategori}</span>
           <h3>{y.baslik}</h3>
           <p>{y.ozet}</p>
-          <small>{tarihYaz(y.tarih)} · {y.dakika} dk okuma</small>
+          <small>{tarihYaz(y.tarih)} · {okumaDakika(y)} dk okuma</small>
         </span>
       </a>
     </article>
@@ -90,20 +91,21 @@ export function EgitmenKarti({ g }) {
   );
 }
 
-const ReelUst = () => (
+// Hesap adı yalnız hocanın yüklediği videolarda görünür, örnek videolarda değil
+const ReelUst = ({ src }) => (
   <>
-    <span className="reel__ust" aria-hidden="true"><img src="/img/logo-gokhun.jpg" alt="" width="28" height="28" loading="lazy" />{kullanici()}</span>
+    {yuklenmis(src) ? <span className="reel__ust" aria-hidden="true"><img src="/img/logo-gokhun.jpg" alt="" width="28" height="28" loading="lazy" />{kullanici()}</span> : null}
     <svg className="reel__ikon" aria-hidden="true"><use href="#i-reel" /></svg>
   </>
 );
 const kullanici = () => icerik().site.instagramKullanici.replace(/^@/, '') || 'gokhunswimming';
 
 export const VideoKart = ({ v }) => (
-  <figure className="reel" data-reel="" tabIndex={0} role="button" aria-label={`${v.not || 'Ders'} videosunu izle`} data-link={v.link || undefined}>
+  <div className="reel" data-reel="" tabIndex={0} role="button" aria-label={v.not ? `${v.not} videosunu izle` : 'Videoyu izle'} data-link={v.link || undefined}>
     <video muted loop playsInline preload="none" poster={v.poster || undefined} data-src={v.src} />
-    <ReelUst />
-    {v.not ? <figcaption>{v.not}</figcaption> : null}
-  </figure>
+    <ReelUst src={v.src} />
+    {v.not ? <span className="reel__yazi">{v.not}</span> : null}
+  </div>
 );
 
 export function ReelSeridi() {
@@ -113,7 +115,7 @@ export function ReelSeridi() {
       <div className="reeller" data-videolar="" data-serit="">
         {videolar.map((v) => <VideoKart key={v.id} v={v} />)}
         <a className="reel reel--son" href="/yuzme-videolari/">
-          <span className="reel--son__ic"><img src="/img/logo-gokhun.jpg" alt="" width="64" height="64" loading="lazy" /><b>Tüm videolar</b><small>Derslerden kareler, teknik ipuçları</small><span className="btn btn--beyaz">İzle<Ik ad="sag" /></span></span>
+          <span className="reel--son__ic"><img src="/img/logo-gokhun.jpg" alt="" width="64" height="64" loading="lazy" /><b>Tüm videolar</b><small>{ornekVar(videolar) ? 'Kısa yüzme videoları' : 'Derslerden kareler, teknik ipuçları'}</small><span className="btn btn--beyaz">İzle<Ik ad="sag" /></span></span>
         </a>
       </div>
     </Serit>
@@ -131,10 +133,10 @@ export function GelisimKarti({ g }) {
       <div className="gelisim__sahne" style={cok ? { '--n': medya.length } : undefined}>
         <div className="gelisim__medya">
           {medya.map((m, i) => (
-            <a key={i} href={m.src} data-isik-oge="" data-tip={m.tip === 'video' ? 'video' : 'foto'} data-poster={m.poster || undefined} data-not={`${g.ad || ''} · ${etiket(m, i)}`}>
+            <a key={i} href={m.src} data-isik-oge="" data-tip={m.tip === 'video' ? 'video' : 'foto'} data-poster={m.poster || undefined} data-not={`${g.ad || ''} · ${etiket(m, i)}`} aria-label={m.tip === 'video' ? `${g.ad || 'Öğrenci'} – ${etiket(m, i)} videosu` : undefined}>
               {m.tip === 'video'
-                ? <><video src={`${m.src}#t=0.5`} poster={m.poster || undefined} muted playsInline preload="metadata" /><span className="oynat"><Ik ad="play" /></span></>
-                : <img src={m.src} alt={`${g.ad || 'Öğrenci'} – ${etiket(m, i)}`} loading="lazy" />}
+                ? <><video src={`${m.src}#t=0.5`} poster={m.poster || undefined} muted playsInline preload={m.poster ? 'none' : 'metadata'} /><span className="oynat"><Ik ad="play" /></span></>
+                : <img src={m.src} srcSet={fotoSet(m.src)} sizes="(max-width: 600px) 92vw, 400px" alt={`${g.ad || 'Öğrenci'} – ${etiket(m, i)}`} loading="lazy" />}
               {!cok && m.an ? <span className="an">{m.an}</span> : null}
             </a>
           ))}
@@ -178,7 +180,7 @@ export function GaleriOnizleme({ baslik, adet = 8 }) {
     <section className="bolum bolum--su" id="galeri" aria-labelledby="gal-b"><div className="kap">
       <BolumBas kicker="Galeri" baslik={baslik} id="gal-b" sag={<a className="btn btn--cizgi" href="/galeri/">Tüm fotoğraflar ({galeri.length})<Ik ad="sag" /></a>} />
       <div className="galeri" data-galeri="">
-        {galeri.slice(0, adet).map((f) => <a key={f.id} className="galeri__oge" href={f.src} data-isik-oge="" data-not={f.alt || ''}><img src={f.kucuk || f.src} alt={f.alt || 'Derslerden bir kare'} loading="lazy" width={f.gen || undefined} height={f.yuk || undefined} /></a>)}
+        {galeri.slice(0, adet).map((f) => <a key={f.id} className="galeri__oge" href={f.src} data-isik-oge="" data-not={f.alt || ''}><img src={f.kucuk || f.src} alt={f.alt || 'Havuzdan bir kare'} loading="lazy" width={f.gen || undefined} height={f.yuk || undefined} /></a>)}
       </div>
     </div></section>
   );
@@ -193,14 +195,16 @@ export const KesfetOgesi = ({ o }) => (o.tip === 'video'
       {o.not ? <span className="kesfet__not">{o.not}</span> : null}
     </a>
   )
-  : <a className="kesfet__oge" href={o.src} data-isik-oge="" data-not={o.alt || ''}><img src={o.kucuk || o.src} alt={o.alt || 'Derslerden bir kare'} loading="lazy" /></a>);
+  : <a className="kesfet__oge" href={o.src} data-isik-oge="" data-not={o.alt || ''}><img src={o.kucuk || o.src} alt={o.alt || 'Havuzdan bir kare'} loading="lazy" /></a>);
 
 export const IzgaraOgesi = ({ f }) => (
-  <a className="izgara__oge" href={f.src} data-isik-oge="" data-not={f.alt || ''}><img src={f.kucuk || f.src} alt={f.alt || 'Derslerden bir kare'} loading="lazy" /></a>
+  <a className="izgara__oge" href={f.src} data-isik-oge="" data-not={f.alt || ''}><img src={f.kucuk || f.src} alt={f.alt || 'Havuzdan bir kare'} loading="lazy" /></a>
 );
 
-export function Profil() {
+// Hoca henüz dosya yüklemediyse Instagram hesabı gibi görünmesin: yerine kısa not
+export function Profil({ ornek }) {
   const { site } = icerik();
+  if (ornek) return <p className="ornek-not">Buradaki görsellerin bir kısmı örnektir. Gökhun Hoca’nın kendi fotoğraf ve videoları yüklendikçe yerlerini alacak.</p>;
   return (
     <div className="kesfet__profil">
       <img src="/img/logo-gokhun.jpg" alt={`${site.ad} logosu`} width="72" height="72" />

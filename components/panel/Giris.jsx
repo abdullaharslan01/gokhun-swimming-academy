@@ -9,7 +9,8 @@ export default function Giris() {
     setBekle(true); setHata('');
     const f = new FormData(e.currentTarget);
     try {
-      const r = await fetch('/api/panel/giris/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kullanici: f.get('kullanici'), sifre: f.get('sifre') }) });
+      const r = await fetch('/api/panel/giris/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kullanici: f.get('kullanici'), sifre: f.get('sifre') }) })
+        .catch(() => { throw new Error('Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.'); });
       const v = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(v.hata || 'Giriş yapılamadı.');
       location.reload();

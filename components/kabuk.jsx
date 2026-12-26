@@ -2,6 +2,7 @@
 import { icerik } from '@/lib/depo';
 import { LOGO_SVG } from '@/lib/svg';
 import { waLink } from '@/lib/yardimci';
+import { FOTO_OLCU } from '@/icerik/site.mjs';
 
 export const Ik = ({ ad, sinif = '' }) => (
   <svg className={`ik ${sinif}`.trim()} aria-hidden="true"><use href={`#i-${ad}`} /></svg>
@@ -9,11 +10,17 @@ export const Ik = ({ ad, sinif = '' }) => (
 
 export const Logo = () => <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: LOGO_SVG }} />;
 
+// Paketteki /img/foto/ görsellerinin 800 px kopyası var; telefonda o iner. Yüklenen fotoğraflar tek boy. (Pages demosu srcset adreslerini çeviremez.)
+export const fotoSet = (src = '') => {
+  const ad = /^\/img\/foto\/([\w-]+)\.webp$/.exec(src)?.[1]; const en = FOTO_OLCU[ad]?.[0];
+  return en && process.env.TEK_SAYFA !== '1' ? `/img/foto/${ad}-800.webp 800w, ${src} ${en}w` : undefined;
+};
+
 export const Marka = ({ acik = false }) => {
   const [ilk, ...son] = icerik().site.ad.split(' ');
   return (
     <a className={`marka${acik ? ' marka--acik' : ''}`} href="/" aria-label={acik ? undefined : `${icerik().site.ad} ana sayfa`}>
-      <Logo /><span><b>{ilk}</b><small>{son.join(' ')}</small></span>
+      <Logo /><span><b>{ilk}</b>{' '}<small lang="en">{son.join(' ')}</small></span>
     </a>
   );
 };
@@ -84,6 +91,8 @@ function Ust({ aktif }) {
   );
 }
 
+const buyukBas = (s) => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
+
 function HavuzAlt() {
   const { site, ana, hizmetler, havuzlar } = icerik();
   return (
@@ -112,7 +121,7 @@ function HavuzAlt() {
             <p>{site.altYazi}</p>
             <a className="ig-link" href={site.instagram} target="_blank" rel="noopener"><Ik ad="ig" />{site.instagramKullanici}</a>
           </div>
-          <nav aria-label="Dersler"><h3>Dersler</h3><ul>{hizmetler.map((h) => <li key={h.slug}><a href={`/${h.slug}/`}>{h.baslik.split(':')[0].replace('Ankara’da ', '')}</a></li>)}</ul></nav>
+          <nav aria-label="Dersler"><h3>Dersler</h3><ul>{hizmetler.map((h) => <li key={h.slug}><a href={`/${h.slug}/`}>{buyukBas(h.baslik.split(':')[0].replace('Ankara’da ', ''))}</a></li>)}</ul></nav>
           <nav aria-label="Site"><h3>Keşfet</h3><ul>
             <li><a href="/ogrenci-gelisimleri/">Öğrenci gelişimleri</a></li>
             <li><a href="/galeri/">Fotoğraf galerisi</a></li>
@@ -127,7 +136,7 @@ function HavuzAlt() {
             <p className="havuz__tel"><a href={`tel:${site.telefon}`}>{site.telefonYazi}</a>{site.eposta ? <><br /><a href={`mailto:${site.eposta}`}>{site.eposta}</a></> : null}</p>
           </div>
         </div>
-        <div className="havuz__alt"><span>© {new Date().getFullYear()} {site.ad} · Ankara</span>{site.fotoKredi ? <span>{site.fotoKredi}</span> : null}</div>
+        <div className="havuz__alt"><span>© {new Date().getFullYear()} {site.ad} · Ankara · <a href="/gizlilik/">Gizlilik</a></span>{site.fotoKredi ? <span>{site.fotoKredi}</span> : null}</div>
       </div>
     </footer>
   );
@@ -138,10 +147,10 @@ function WaPencere({ tur = '' }) {
   return (
     <>
       <button className="wa-fab" type="button" aria-label="WhatsApp asistanını aç" data-wa-open="" data-wa-fab=""><Ik ad="wa" /><span className="wa-fab__rozet" aria-hidden="true" /><span className="wa-fab__ipucu" aria-hidden="true">Ders için bize yazın 👋</span></button>
-      <section className="wa" role="dialog" aria-modal="false" aria-label="WhatsApp ders asistanı" data-wa="" data-numara={site.whatsapp} data-tur={tur}>
+      <section className="wa" role="dialog" aria-modal="false" aria-label="WhatsApp ders asistanı" tabIndex={-1} data-wa="" data-numara={site.whatsapp} data-tur={tur}>
         <header className="wa__bas">
           <span className="wa__avatar"><Logo /></span>
-          <span className="wa__kim"><b>{site.ad}</b><small>Genellikle birkaç dakikada yanıt verir</small></span>
+          <span className="wa__kim"><b>{site.ad}</b><small>WhatsApp’tan yanıt verir</small></span>
           <button className="wa__kapat" type="button" aria-label="Sohbeti kapat" data-wa-kapat="">×</button>
         </header>
         <div className="wa__govde" data-wa-govde="" aria-live="polite" />
@@ -151,6 +160,7 @@ function WaPencere({ tur = '' }) {
           <button className="wa__gonder" type="submit" aria-label="Gönder"><Ik ad="send" /></button>
         </form>
         <a className="wa__dogrudan" href={waLink(site.whatsapp)} target="_blank" rel="noopener">Doğrudan WhatsApp’ı aç →</a>
+        <p className="wa__gizlilik">Siz göndermeden yanıtlarınız bize ulaşmaz. <a href="/gizlilik/">Gizlilik</a></p>
       </section>
     </>
   );

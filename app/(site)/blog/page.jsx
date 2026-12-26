@@ -1,10 +1,10 @@
-import { meta, tamUrl, kirintiSemasi, KIMLIK } from '@/lib/seo';
+import { meta, tamUrl, kirintiSemasi, yayinciSemasi, KIMLIK } from '@/lib/seo';
 import { Sayfa } from '@/components/kabuk';
 import { YaziKarti, yayindakiYazilar } from '@/components/bolumler';
 
 export const generateMetadata = () => meta({
   yolu: '/blog/',
-  baslik: 'Yüzme Rehberi: Su Korkusu, Yetişkin ve Çocuk Yüzme | Gökhun Swimming Blog',
+  baslik: 'Yüzme Rehberi: Su Korkusu ve Teknik | Gökhun Swimming',
   aciklama: 'Yüzme korkusu nasıl yenilir, yüzme öğrenmek ne kadar sürer, çocuklar kaç yaşında başlamalı? Ankara’dan yüzme eğitmeninin rehber yazıları.',
 });
 
@@ -14,6 +14,7 @@ export default function BlogListe() {
   const sema = [
     { '@type': 'Blog', name: 'Gökhun Swimming Yüzme Rehberi', url: tamUrl('/blog/'), publisher: { '@id': KIMLIK() }, blogPost: yazilar.map((y) => ({ '@type': 'BlogPosting', headline: y.baslik, url: tamUrl(`/blog/${y.slug}/`), datePublished: y.tarih })) },
     kirintiSemasi([['Ana sayfa', '/'], ['Blog', '/blog/']]),
+    yayinciSemasi(),
   ];
   return (
     <Sayfa yolu="/blog/" sema={sema}>
@@ -27,6 +28,7 @@ export default function BlogListe() {
           <button type="button" role="tab" aria-selected="true" data-kat="">Tümü</button>
           {kategoriler.map((k) => <button key={k} type="button" role="tab" aria-selected="false" data-kat={k}>{k}</button>)}
         </div>
+        <h2 className="gizli">Yazılar</h2>
         <div className="yazilar yazilar--liste">{yazilar.map((y) => <YaziKarti key={y.slug} y={y} filtreli />)}</div>
       </div></section>
     </Sayfa>

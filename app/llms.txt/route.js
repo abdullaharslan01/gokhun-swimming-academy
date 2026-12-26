@@ -1,15 +1,18 @@
 import { icerik } from '@/lib/depo';
 import { tamUrl } from '@/lib/seo';
 import { yayindakiYazilar } from '@/components/bolumler';
+import { ornekVar } from '@/lib/akis';
+import { gercekGelisim } from '@/lib/yardimci';
 
 export const dynamic = 'force-dynamic';
 
 export function GET() {
-  const { site, havuzlar, hizmetler, sss } = icerik();
+  const { site, ana, egitmenler, havuzlar, hizmetler, sss, galeri, videolar, gelisimler } = icerik();
   const metin = `# ${site.ad}
 
-> Ankara’da (Eryaman ve Batıkent) birebir ve grup yüzme dersi veren yüzme eğitmeni Gökhun Baylık ve kadın öğrenciler için kadın eğitmen Nefise Hoca. Yetişkinler sıfırdan, kadınlar kadın eğitmenle, çocuklar oyunla; su korkusu olanlara adım adım program.
+> ${ana.seoAciklama}
 
+- Eğitmenler: ${egitmenler.map((g) => `${g.ad} (${g.unvan})`).join(', ')}
 - Telefon / WhatsApp: ${site.telefonYazi}
 - Instagram: ${site.instagram}
 - Havuzlar: ${havuzlar.map((h) => `${h.ad} (${h.adres})`).join('; ')}
@@ -19,9 +22,8 @@ export function GET() {
 ${hizmetler.map((h) => `- [${h.baslik}](${tamUrl(`/${h.slug}/`)}): ${h.aciklama}`).join('\n')}
 
 ## Sayfalar
-- [Öğrenci gelişimleri](${tamUrl('/ogrenci-gelisimleri/')}): öğrencilerin izniyle ilk dersten bugüne fotoğraf ve videolar.
-- [Fotoğraf galerisi](${tamUrl('/galeri/')}): derslerden fotoğraflar.
-- [Yüzme videoları](${tamUrl('/yuzme-videolari/')}): derslerden kısa videolar ve fotoğraflar.
+${gercekGelisim(gelisimler) || process.env.TEK_SAYFA === '1' ? `- [Öğrenci gelişimleri](${tamUrl('/ogrenci-gelisimleri/')}): öğrencilerin izniyle ilk dersten bugüne fotoğraf ve videolar.\n` : ''}- [Fotoğraf galerisi](${tamUrl('/galeri/')}): ${ornekVar(galeri) ? 'yüzme fotoğrafları (bir kısmı örnek görsel)' : 'derslerden fotoğraflar'}.
+- [Yüzme videoları](${tamUrl('/yuzme-videolari/')}): ${ornekVar(videolar) ? 'kısa yüzme videoları (bir kısmı örnek görüntü)' : 'derslerden kısa videolar ve fotoğraflar'}.
 
 ## Sık sorulan sorular
 ${sss.map((s) => `- **${s.soru}** ${s.cevap}`).join('\n')}

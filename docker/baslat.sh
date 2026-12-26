@@ -5,5 +5,5 @@ mkdir -p /data/uploads
 chown -R app:app /data
 chmod 700 /data
 [ -f /data/config.json ] && chmod 600 /data/config.json
-# "docker compose exec app node scripts/sifre.mjs" de aynı kullanıcıyla dosya yazsın diye
+# Uygulama yetkisiz kullanıcıyla çalışır ("docker compose exec" ise root'tur; sifre.mjs dosyanın sahibini kendisi düzeltir)
 exec su-exec app "$@"

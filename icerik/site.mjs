@@ -24,6 +24,7 @@ export const HAVUZLAR = [
   {
     ad: 'Eryaman havuzu',
     adres: 'Eryaman 1-2 metro istasyonunun yanı, Etimesgut / Ankara',
+    ilce: 'Etimesgut',
     not: 'Kapalı, ısıtılmış havuz. Metroyla gelmek çok kolay.',
     harita: 'https://www.google.com/maps/search/?api=1&query=Eryaman%201-2%20Metro%20%C4%B0stasyonu%2C%20Etimesgut%2FAnkara',
     gomulu: 'https://maps.google.com/maps?q=Eryaman%201-2%20Metro%20%C4%B0stasyonu%2C%20Etimesgut%2C%20Ankara&z=15&hl=tr&output=embed',
@@ -31,6 +32,7 @@ export const HAVUZLAR = [
   {
     ad: 'Batıkent havuzu',
     adres: 'Batıkent, Yenimahalle / Ankara',
+    ilce: 'Yenimahalle',
     not: 'Batıkent ve Yenimahalle tarafında oturanlar için ikinci havuzumuz.',
     harita: 'https://www.google.com/maps/search/?api=1&query=Bat%C4%B1kent%20y%C3%BCzme%20havuzu%2C%20Yenimahalle%2FAnkara',
     gomulu: 'https://maps.google.com/maps?q=Bat%C4%B1kent%2C%20Yenimahalle%2C%20Ankara&z=14&hl=tr&output=embed',
@@ -67,7 +69,7 @@ export const HIZMETLER = [
     kartAlt: 'Sıfırdan ya da teknik geliştirme',
     baslik: 'Ankara’da yetişkin yüzme kursu: sıfırdan, birebir',
     seoBaslik: 'Yetişkin Yüzme Kursu Ankara | Birebir Ders – Gökhun Swimming',
-    aciklama: 'Ankara Eryaman ve Batıkent’te yetişkinler için birebir yüzme dersi. Hiç bilmeyenler sıfırdan, bilenler teknik geliştirme. Gökhun Hoca ile WhatsApp’tan bilgi alın.',
+    aciklama: 'Ankara Eryaman ve Batıkent’te yetişkinler için birebir yüzme dersi. Hiç bilmeyenler sıfırdan, bilenler teknik geliştirme. Bilgi için WhatsApp’tan yazın.',
     h1Vurgu: 'yetişkin',
     gorsel: 'img/foto/yetiskin.webp',
     gorselAlt: 'Kapalı havuzda serbest stil yüzen yetişkin',
@@ -76,7 +78,7 @@ export const HIZMETLER = [
     maddeler: [
       ['Hiç bilmeyenler için', 'Suya alışma, yüzü suya sokma, nefes verme ve süzülme. İlk hedef, havuzun bir kenarından diğerine kendi başınıza gitmek.'],
       ['Biraz yüzebilenler için', 'Serbest stilde nefes, sırtüstü denge, kurbağalamada ayak vuruşu. Yorulmadan daha uzun yüzmek.'],
-      ['Sağlık ve spor için', 'Eklemlere yük bindirmeyen, bütün vücudu çalıştıran düzenli antrenman. Bel ve boyun ağrısı yaşayanlar için de uygun.'],
+      ['Sağlık ve spor için', 'Eklemlere az yük bindiren, bütün vücudu çalıştıran düzenli antrenman. Bel ya da boyun ağrınız varsa önce doktorunuza danışın, dersi ona göre planlayalım.'],
     ],
     sss: [
       ['40 yaşından sonra yüzme öğrenilir mi?', 'Evet. Yüzme her yaşta öğrenilir. Birebir derste program sizin temponuza göre ilerler; yaş değil, düzenli derse gelmek belirleyicidir.'],
@@ -91,7 +93,7 @@ export const HIZMETLER = [
     kart: 'Kadınlar',
     kartAlt: 'Kadın eğitmenle birebir',
     baslik: 'Ankara’da kadınlar için yüzme dersi: kadın eğitmenle birebir',
-    seoBaslik: 'Kadınlar İçin Yüzme Dersi Ankara | Kadın Eğitmen – Gökhun Swimming',
+    seoBaslik: 'Kadınlar İçin Yüzme Dersi Ankara | Gökhun Swimming',
     aciklama: 'Ankara’da kadın yüzme hocası arayanlar için: Nefise Hoca ile birebir yüzme dersi. Su korkusu olanlara sakin, adım adım program. Eryaman ve Batıkent.',
     h1Vurgu: 'kadınlar',
     gorsel: 'img/foto/kadin.webp',
@@ -116,7 +118,7 @@ export const HIZMETLER = [
     kart: 'Çocuklar',
     kartAlt: 'Oyunla başlayan güvenli dersler',
     baslik: 'Ankara’da çocuk yüzme kursu: suyu sevdiren birebir dersler',
-    seoBaslik: 'Çocuk Yüzme Kursu Ankara | Eryaman & Batıkent – Gökhun Swimming',
+    seoBaslik: 'Çocuk Yüzme Kursu Ankara, Eryaman | Gökhun Swimming',
     aciklama: 'Eryaman ve Batıkent’te çocuklar için birebir yüzme dersi. Suyu sevdiren, güvenliği öğreten, adım adım teknik. Velilere WhatsApp’tan ön görüşme.',
     h1Vurgu: 'çocuk',
     gorsel: 'img/foto/cocuk.webp',
@@ -141,8 +143,8 @@ export const HIZMETLER = [
     kart: 'Grup dersi',
     kartAlt: 'Küçük gruplarla, birlikte',
     baslik: 'Ankara’da grup yüzme kursu: küçük gruplarla, aynı seviyede',
-    seoBaslik: 'Grup Yüzme Kursu Ankara | Eryaman, Batıkent – Gökhun Swimming',
-    aciklama: 'Eryaman ve Batıkent’te çocuklar ve yetişkinler için grup yüzme dersleri. Seviyeye göre küçük gruplar, Gökhun Hoca ile. Kontenjan ve saatler için WhatsApp’tan yazın.',
+    seoBaslik: 'Grup Yüzme Kursu Ankara, Eryaman | Gökhun Swimming',
+    aciklama: 'Eryaman ve Batıkent’te çocuklar ve yetişkinler için grup yüzme dersleri. Seviyeye göre küçük gruplar. Kontenjan ve saatler için WhatsApp’tan yazın.',
     h1Vurgu: 'grup',
     gorsel: 'img/foto/birebir.webp',
     gorselAlt: 'Eğitmen havuz kenarında bir grup öğrenciye tahta ile ayak vuruşunu gösteriyor',
@@ -163,16 +165,16 @@ export const HIZMETLER = [
   {
     slug: 'ozel-yuzme-dersi-ankara',
     menu: 'Özel ders',
-    kart: 'Su korkusu',
-    kartAlt: 'Korkmadan, adım adım',
+    kart: 'Özel ders',
+    kartAlt: 'Su korkusu olanlara adım adım',
     baslik: 'Ankara’da özel yüzme dersi: birebir, size göre program',
-    seoBaslik: 'Özel Yüzme Dersi Ankara | Birebir Yüzme Hocası – Gökhun Swimming',
+    seoBaslik: 'Özel Yüzme Dersi ve Hocası Ankara | Gökhun Swimming',
     aciklama: 'Ankara’da özel yüzme hocası: Eryaman ve Batıkent’te birebir yüzme dersi. Su korkusu, sıfırdan öğrenme ve teknik geliştirme için kişiye özel program.',
     h1Vurgu: 'özel',
     gorsel: 'img/foto/su-korkusu.webp',
     gorselAlt: 'Su altında sakin şekilde süzülen yüzücü',
     tur: 'Özel ders',
-    giris: 'Özel derste program size göre yazılır: hedefiniz, korkularınız, uygun günleriniz. Grup dersinde herkes aynı anda aynı şeyi yapar; birebir derste eğitmen yalnızca sizi izler ve hatayı anında düzeltir.',
+    giris: 'Ankara’da özel yüzme hocası arıyorsanız doğru yerdesiniz. Özel derste program size göre yazılır: hedefiniz, korkularınız, uygun günleriniz. Grup dersinde herkes aynı anda aynı şeyi yapar; birebir derste eğitmen yalnızca sizi izler ve hatayı anında düzeltir.',
     maddeler: [
       ['Su korkusu olanlar', 'Sığ yerde başlıyoruz, nefesi oturtuyoruz, suyun sizi taşıdığını hissetmeden derine geçmiyoruz.'],
       ['Sıfırdan öğrenenler', 'Suya alışmadan bağımsız yüzmeye; her ders küçük, ulaşılabilir bir hedefle.'],
@@ -195,7 +197,7 @@ export const SSS = [
   ['Hiç yüzme bilmiyorum ve sudan korkuyorum. Başlayabilir miyim?', 'Evet, en çok çalıştığımız öğrenci grubu bu. Sığ bölümde, ayağınız yere basarken, önce nefesle başlıyoruz. Korkuyu bastırmak değil, suya güvenmek hedefimiz.'],
   ['Hangi yaştan itibaren ders veriyorsunuz?', 'Çocuklarda teknik eğitime genellikle 5–6 yaş civarında başlıyoruz. Yetişkinler için üst yaş sınırı yok.'],
   ['Yüzme öğrenmek ne kadar sürer?', 'Kişiye göre değişir. Su korkusu, önceki tecrübe ve derslere düzenli gelmek süreyi belirler. İlk derste sizi suda görüp gerçekçi bir plan çıkarıyoruz.'],
-  ['Ücretler ne kadar?', 'Ücretler paket ve havuza göre değişiyor. Güncel bilgi için WhatsApp’tan yazmanız yeterli; genellikle birkaç dakika içinde dönüyoruz.'],
+  ['Ücretler ne kadar?', 'Ücretler paket ve havuza göre değişiyor. Güncel bilgi için WhatsApp’tan yazmanız yeterli.'],
   ['Nasıl kayıt olurum?', 'Sağ alttaki WhatsApp asistanından birkaç soruyu yanıtlayın, mesajınız hazırlanıp WhatsApp’ta açılsın. Ya da doğrudan 0542 898 06 01’i arayın.'],
 ];
 
@@ -206,6 +208,13 @@ export const ADIMLAR = [
   ['Süzülme ve denge', 'Suyun sizi taşıdığını hissetmek. Sırtüstü ve yüzüstü süzülme, kenara güvenle dönmek.'],
   ['Stil', 'Serbest stil, sırtüstü, kurbağalama. Nefes ritmi ve vücut pozisyonu.'],
 ];
+
+// Paketteki fotoğrafların gerçek boyutları (en, boy). Her birinin 800 px genişliğinde <ad>-800.webp kopyası da var.
+export const FOTO_OLCU = {
+  atlayis: [1400, 933], birebir: [1400, 933], 'cocuk-2': [1400, 932], cocuk: [1400, 895], derinden: [1400, 788], 'hero-ders': [1800, 1200],
+  'kadin-2': [900, 1201], kadin: [1400, 935], kelebek: [1400, 933], kickboard: [900, 1350], 'kulvar-alti': [900, 1350], kulvar: [1400, 935],
+  serbest: [1400, 933], 'su-korkusu': [900, 1201], 'su-yuzeyi': [900, 1192], sualti: [1400, 1050], suzulme: [900, 1201], yetiskin: [1400, 935],
+};
 
 // Panel boşken gösterilen varsayılan fotoğraflar ve videolar (panelden yüklenenler bunların yerine geçer)
 export const VARSAYILAN_GALERI = [

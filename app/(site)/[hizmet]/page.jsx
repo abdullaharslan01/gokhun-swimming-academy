@@ -1,15 +1,16 @@
 import { notFound } from 'next/navigation';
 import { icerik } from '@/lib/depo';
+import { ornekVar } from '@/lib/akis';
 import { meta, tamUrl, isletmeSemasi, kisiSemalari, sssSemasi, kirintiSemasi, KIMLIK } from '@/lib/seo';
-import { Sayfa, Ik, WaDugme, Vurgulu } from '@/components/kabuk';
+import { Sayfa, Ik, WaDugme, Vurgulu, fotoSet } from '@/components/kabuk';
 import { BolumBas, SeviyeBolumu, EgitmenKarti, ReelSeridi, SssBolumu, YaziKarti, yayindakiYazilar } from '@/components/bolumler';
 
 const bul = async (params) => { const { hizmet } = await params; return icerik().hizmetler.find((h) => h.slug === hizmet); };
 
 export async function generateMetadata({ params }) {
   const h = await bul(params);
-  if (!h) return {};
-  return meta({ yolu: `/${h.slug}/`, baslik: h.seoBaslik, aciklama: h.aciklama, gorsel: h.gorsel });
+  if (!h) notFound();
+  return meta({ yolu: `/${h.slug}/`, baslik: h.seoBaslik, aciklama: h.aciklama, gorsel: h.gorsel, gorselAlt: h.gorselAlt });
 }
 
 export default async function HizmetSayfasi({ params }) {
@@ -39,7 +40,7 @@ export default async function HizmetSayfasi({ params }) {
               <a className="btn btn--cizgi btn--b" href={`tel:${v.site.telefon}`}><Ik ad="tel" />{v.site.telefonYazi}</a>
             </div>
           </div>
-          <figure className="sayfa-bas__foto"><img src={h.gorsel} alt={h.gorselAlt} width="1400" height="933" fetchPriority="high" /></figure>
+          <figure className="sayfa-bas__foto"><img src={h.gorsel} srcSet={fotoSet(h.gorsel)} sizes="(max-width: 900px) 105vw, 650px" alt={h.gorselAlt} width="1400" height="933" fetchPriority="high" /></figure>
         </div>
       </section>
       {h.maddeler.length ? (
@@ -54,7 +55,7 @@ export default async function HizmetSayfasi({ params }) {
       </div></section>
       {v.videolar.length ? (
         <section className="bolum bolum--koyu"><div className="kap">
-          <BolumBas acik ikon="play" kicker="Havuzdan" baslik="Derslerden kareler" sag={<a className="btn btn--cam" href="/yuzme-videolari/">Tüm videolar<Ik ad="sag" /></a>} />
+          <BolumBas acik ikon="play" kicker="Havuzdan" baslik={ornekVar(v.videolar) ? 'Kısa yüzme videoları' : 'Derslerden kareler'} sag={<a className="btn btn--cam" href="/yuzme-videolari/">Tüm videolar<Ik ad="sag" /></a>} />
           <ReelSeridi />
         </div></section>
       ) : null}

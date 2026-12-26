@@ -1,9 +1,21 @@
 # Gökhun Swimming: Next.js uygulaması (app) + önünde Caddy (HTTPS, sıkıştırma, yüklenen dosyalar).
 # İlk kurulum: docker compose up -d --build  →  docker compose exec app node scripts/sifre.mjs
+x-ortak: &ortak
+  restart: unless-stopped
+  read_only: true
+  pids_limit: 200
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
 services:
   web:
+    <<: *ortak
     image: caddy:2.10-alpine
-    restart: unless-stopped
+    mem_limit: 256m
+    cap_add: [NET_BIND_SERVICE]
     ports:
       - "${HTTP_PORT:-80}:80"
       - "${HTTPS_PORT:-443}:443"
@@ -20,15 +32,21 @@ services:
       - app
 
   app:
+    <<: *ortak
     build: .
-    restart: unless-stopped
+    mem_limit: 768m
+    cpus: ${APP_CPU:-1}
+    tmpfs: [/tmp]
+    # baslat.sh /data'nın sahibini düzeltip yetkisiz kullanıcıya geçer; bunun için gerekenler
+    cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE, FOWNER]
     environment:
       DATA_DIR: /data
       NOINDEX: ${NOINDEX:-}
+      SITE_URL: ${ANA_ALAN:+https://${ANA_ALAN}}
     volumes:
       - ./data:/data
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/robots.txt"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/saglik/"]
       interval: 30s
       timeout: 5s
       retries: 3

@@ -16,8 +16,8 @@
   const EGITMEN = ['Kadın eğitmen (Nefise Hoca)', 'Gökhun Hoca', 'Fark etmez'];
   const HAVUZ = ['Eryaman (metro yanı)', 'Batıkent', 'Fark etmez'];
   const ZAMAN = ['Hafta içi gündüz', 'Hafta içi akşam', 'Hafta sonu', 'Esneğim'];
-  // Sayfadan gelen ön seçim (hizmet sayfaları): "Kadın eğitmen", "Çocuk", "Yetişkin", "Özel ders"
-  const ON = { 'Kadın eğitmen': KIM[1], 'Çocuk': KIM[2], 'Yetişkin': KIM[0], 'Özel ders': KIM[0] };
+  // Sayfadan gelen ön seçim (hizmet sayfaları): "Kadın eğitmen", "Çocuk", "Yetişkin". Özel derste kimin için olduğu sorulur.
+  const ON = { 'Kadın eğitmen': KIM[1], 'Çocuk': KIM[2], 'Yetişkin': KIM[0] };
   // Sayfadan gelen ders türü (grup dersi sayfası, özel ders sayfası)
   const ON_DERS = { 'Grup': DERS[1], 'Özel ders': DERS[0] };
 
@@ -51,7 +51,7 @@
     secenekler.forEach((s) => {
       const b = document.createElement('button');
       b.type = 'button'; b.textContent = s;
-      b.onclick = () => { k.remove(); balon(s, 'giden'); sec(s); };
+      b.onclick = () => { k.remove(); kok.focus({ preventScroll: true }); balon(s, 'giden'); sec(s); }; // odak silinen düğmeyle kaybolmasın
       k.append(b);
     });
     govde.append(k); asagi();
@@ -129,7 +129,7 @@
       k.className = 'wa__hizli';
       const bas = document.createElement('button');
       bas.type = 'button'; bas.textContent = 'Baştan başla';
-      bas.onclick = () => { k.remove(); yazma(); Object.keys(t).forEach((x) => delete t[x]); adim = 'kim'; sor(); };
+      bas.onclick = () => { k.remove(); kok.focus({ preventScroll: true }); yazma(); Object.keys(t).forEach((x) => delete t[x]); adim = 'kim'; sor(); };
       const git = document.createElement('a');
       git.className = 'btn btn--wa'; git.href = waUrl(m); git.target = '_blank'; git.rel = 'noopener';
       git.textContent = 'WhatsApp’ta gönder →';
@@ -145,8 +145,11 @@
     }
   };
 
+  let onceki = null; // sohbet kapanınca odak onu açan düğmeye döner
   const ac = async (onSecim) => {
+    if (!document.body.classList.contains('wa-acik')) onceki = document.activeElement;
     document.body.classList.add('wa-acik');
+    kok.focus({ preventScroll: true });
     fab?.classList.remove('ipucu');
     if (basladi) return;
     basladi = true;
@@ -162,7 +165,7 @@
     }
     sor();
   };
-  const kapat = () => { document.body.classList.remove('wa-acik', 'wa-klavye'); girdi.blur(); };
+  const kapat = () => { document.body.classList.remove('wa-acik', 'wa-klavye'); girdi.blur(); onceki?.focus?.({ preventScroll: true }); if (document.activeElement !== onceki) fab?.focus({ preventScroll: true }); };
 
   // Telefonda tam ekran: pencere klavyenin üstündeki görünen alana oturur (iPhone Safari için visualViewport ölçülür)
   const vv = window.visualViewport;
@@ -196,7 +199,7 @@
     e.preventDefault();
     const v = girdi.value.trim();
     if (!v) return;
-    yazma();
+    yazma(); kok.focus({ preventScroll: true });
     balon(v, 'giden');
     govde.querySelectorAll('.wa__hizli').forEach((q) => q.remove());
     if (adim === 'soru') { t.soru = v.slice(0, 500); adim = 'isim'; }

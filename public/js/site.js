@@ -12,19 +12,33 @@
   const kaydir = () => ust?.classList.toggle('kaydi', scrollY > 10);
   addEventListener('scroll', kaydir, { passive: true }); kaydir();
   const burger = $('[data-burger]');
-  burger?.addEventListener('click', () => {
-    const acik = document.body.classList.toggle('menu-acik');
+  // Üstte pencere (menü, ışık kutusu) açıkken arkadaki sayfa klavyeyle gezilmesin
+  const arkaplan = (el, kapali) => { if (el) [...el.parentElement.children].forEach((x) => { if (x !== el && x.tagName !== 'SCRIPT') x.inert = kapali; }); };
+  const menu = (acik) => {
+    if (acik === document.body.classList.contains('menu-acik')) return;
+    document.body.classList.toggle('menu-acik', acik);
     burger.setAttribute('aria-expanded', acik);
     burger.setAttribute('aria-label', acik ? 'Menüyü kapat' : 'Menüyü aç');
-  });
-  const menuKapat = () => { document.body.classList.remove('menu-acik'); burger?.setAttribute('aria-expanded', 'false'); burger?.setAttribute('aria-label', 'Menüyü aç'); };
+    arkaplan(ust, acik);
+    if (acik) $('[data-nav] a, [data-nav] button').focus({ preventScroll: true });
+  };
+  const menuKapat = () => menu(false);
+  burger?.addEventListener('click', () => menu(!document.body.classList.contains('menu-acik')));
   document.addEventListener('click', (e) => { if (document.body.classList.contains('menu-acik') && !e.target.closest('.nav, [data-burger]')) menuKapat(); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') menuKapat(); });
-  $$('[data-nav] a').forEach((a) => a.addEventListener('click', () => { document.body.classList.remove('menu-acik'); burger?.setAttribute('aria-expanded', 'false'); }));
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const li = $('.nav__acilir.acik');
+    if (li) { altKapat(li); if (li.contains(document.activeElement)) $('.nav__btn', li).focus(); }
+    if (document.body.classList.contains('menu-acik')) { menuKapat(); burger.focus(); }
+  });
+  $$('[data-nav] a').forEach((a) => a.addEventListener('click', menuKapat));
   $$('.nav__btn').forEach((b) => b.addEventListener('click', () => {
     const li = b.parentElement; const acik = li.classList.toggle('acik'); b.setAttribute('aria-expanded', acik);
   }));
-  document.addEventListener('click', (e) => { $$('.nav__acilir.acik').forEach((li) => { if (!li.contains(e.target)) { li.classList.remove('acik'); $('.nav__btn', li).setAttribute('aria-expanded', 'false'); } }); });
+  const altKapat = (li) => { li.classList.remove('acik'); $('.nav__btn', li).setAttribute('aria-expanded', 'false'); };
+  document.addEventListener('click', (e) => { $$('.nav__acilir.acik').forEach((li) => { if (!li.contains(e.target)) altKapat(li); }); });
+  // Masaüstünde Tab ile listeden çıkınca kapanır
+  $$('.nav__acilir').forEach((li) => li.addEventListener('focusout', (e) => { if (e.relatedTarget && !li.contains(e.relatedTarget) && !burger?.offsetParent) altKapat(li); }));
 
   // ── Görünürken belirme + seviye kartlarında suyun dolması ──
   const belirt = new IntersectionObserver((girisler) => girisler.forEach((g) => {
@@ -45,7 +59,7 @@
       if (!az) v.play().then(() => v.closest('[data-reel]')?.classList.add('oynuyor')).catch(() => {});
     } else if (!v.paused) v.pause();
   }), { threshold: 0.35 });
-  const videolariBagla = (kok = document) => $$('video[data-src], .hero__video video', kok).forEach((v) => videoGozcu.observe(v));
+  const videolariBagla = (kok = document) => $$('video[data-src]', kok).forEach((v) => videoGozcu.observe(v));
   videolariBagla();
 
   // ── Şeritler: yatay listeler (seviyeler, dersler, videolar) kaydırma çubuğu yerine iki yandaki oklarla gezilir ──
@@ -78,14 +92,13 @@
     guncelle();
   };
   $$('[data-serit]').forEach(seritKur);
-  if (az) $$('.hero__video video').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
-  else $$('.hero__video video').forEach((v) => { v.muted = true; v.play().catch(() => {}); });
 
   // ── Işık kutusu: tıklanan küçük görsel yerinden büyüyerek açılır, kapanırken yerine döner (matchedGeometry benzeri FLIP) ──
   const isik = $('[data-isik]');
   const sahne = $('[data-isik-sahne]');
   const EASE = 'cubic-bezier(.22,.9,.3,1)';
   let liste = []; let sira = 0; let onceki = null; let kaynaklar = []; let gizlenen = null;
+  let grup = null; let kapaniyor = false; let gizleniyor = false; const devamlar = new Map(); // sonsuz ızgara → sonraki sayfayı getiren işlev
   const medyaOf = () => $('img, video', sahne);
   // Kaynağın ekrandaki kutusundan (object-fit: cover ile kırpılmış olabilir) hedefe dönüşüm ve kırpma hesabı
   const gecis = (k, h) => {
@@ -100,6 +113,10 @@
     m.addEventListener(m.tagName === 'IMG' ? 'load' : 'loadedmetadata', r, { once: true });
     setTimeout(r, 600);
   });
+  const sayac = () => {
+    $$('.isik__ok', isik).forEach((b) => { b.hidden = liste.length < 2; });
+    $('[data-isik-sayac]').textContent = liste.length > 1 ? `${sira + 1} / ${liste.length}${devamlar.has(grup) ? '+' : ''}` : '';
+  };
   const goster = (yon = 0) => {
     const o = liste[sira];
     sahne.innerHTML = o.tip === 'video'
@@ -107,14 +124,15 @@
       : `<img src="${esc(o.src)}" alt="${esc(o.not || '')}">`;
     const link = /^https:\/\/(www\.)?instagram\.com\//.test(o.link || '') ? o.link : '';
     if (o.not || link) sahne.insertAdjacentHTML('beforeend', `<figcaption>${esc(o.not || '')}${link ? ` <a class="isik__link" href="${esc(link)}" target="_blank" rel="noopener">Instagram’da aç ↗</a>` : ''}</figcaption>`);
-    $$('.isik__ok', isik).forEach((b) => { b.hidden = liste.length < 2; });
-    $('[data-isik-sayac]').textContent = liste.length > 1 ? `${sira + 1} / ${liste.length}` : '';
+    sayac();
     if (yon && !az) medyaOf().animate([{ opacity: 0, transform: `translateX(${yon * 60}px) scale(.97)` }, { opacity: 1, transform: 'none' }], { duration: 380, easing: EASE });
   };
   const kaynakGoster = (el) => { if (gizlenen) gizlenen.style.visibility = ''; gizlenen = el || null; if (el) el.style.visibility = 'hidden'; };
-  const isikAc = async (yeni, i, kaynakListe = []) => {
+  const isikAc = async (yeni, kaynakListe, i) => {
     liste = yeni; sira = i; kaynaklar = kaynakListe; onceki = document.activeElement;
-    isik.hidden = false; document.body.classList.add('isik-acik');
+    isik.hidden = false; document.body.classList.add('isik-acik'); arkaplan(isik, true);
+    // Telefonun geri tuşu sayfadan çıkmasın, açık fotoğrafı kapatsın
+    if (!history.state?.isik) history.pushState({ ...history.state, isik: 1 }, '');
     goster();
     $('[data-isik-kapat]').focus({ preventScroll: true });
     const kaynak = kaynaklar[sira];
@@ -131,8 +149,10 @@
     kaynakGoster(kaynak);
     m.animate([{ ...g, borderRadius: '0px' }, { transform: 'none', clipPath: 'inset(0px 0px round 12px)' }], { duration: 560, easing: EASE });
   };
-  const isikKapat = async () => {
-    if (isik.hidden) return;
+  const isikKapat = () => { if (!isik.hidden && !kapaniyor) { kapaniyor = true; if (history.state?.isik) history.back(); else isikGizle(); } };
+  addEventListener('popstate', () => { if (isik && !isik.hidden && !history.state?.isik) isikGizle(); });
+  const isikGizle = async () => {
+    if (gizleniyor) return; gizleniyor = kapaniyor = true;
     const m = medyaOf(); const kaynak = kaynaklar[sira];
     const r = kaynak?.getBoundingClientRect();
     const gorunur = r && r.bottom > 0 && r.top < innerHeight && r.width > 0;
@@ -148,12 +168,16 @@
       isik.getAnimations({ subtree: true }).forEach((a) => a.cancel());
     }
     kaynakGoster(null);
-    isik.hidden = true; sahne.innerHTML = ''; document.body.classList.remove('isik-acik');
+    isik.hidden = true; sahne.innerHTML = ''; document.body.classList.remove('isik-acik'); arkaplan(isik, false); gizleniyor = kapaniyor = false;
     onceki?.focus?.({ preventScroll: true });
   };
   const git = (d) => {
-    if (liste.length < 2) return;
+    if (liste.length < 2 || kapaniyor) return;
+    // Izgaranın devamı varsa sona yaklaşınca sonraki sayfa istenir; gelene kadar başa sarmaz
+    const devamGetir = devamlar.get(grup);
+    if (devamGetir && (sira + d < 0 || sira + d >= liste.length)) { devamGetir(); return; }
     sira = (sira + d + liste.length) % liste.length;
+    if (sira >= liste.length - 3) devamGetir?.();
     if (gizlenen) kaynakGoster(kaynaklar[sira]);
     goster(d);
   };
@@ -180,30 +204,33 @@
     if (!dokunus) return;
     const dx = e.changedTouches[0].clientX - dokunus.x; const dy = e.changedTouches[0].clientY - dokunus.y; dokunus = null;
     const m = medyaOf(); isik.style.backgroundColor = '';
-    if (dy > 110 && Math.abs(dy) > Math.abs(dx)) { isikKapat().then(() => { if (m) m.style.transform = ''; }); return; }
+    if (dy > 110 && Math.abs(dy) > Math.abs(dx)) { isikKapat(); return; }
     if (m) { const t = m.style.transform; m.style.transform = ''; if (t && !az) m.animate([{ transform: t }, { transform: 'none' }], { duration: 300, easing: EASE }); }
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) git(dx < 0 ? 1 : -1);
   });
+  const grupOku = () => {
+    const ogeler = $$('[data-isik-oge]', grup);
+    return [ogeler.map((x) => ({ src: x.getAttribute('href'), tip: x.dataset.tip || 'foto', poster: x.dataset.poster, not: x.dataset.not || $('img', x)?.alt || '', link: x.dataset.link })), ogeler.map((x) => $('img, video', x) || x)];
+  };
   // Galeri ve gelişim kartları: grup içindeki öğeler sırayla gezilir
   document.addEventListener('click', (e) => {
     const a = e.target.closest('[data-isik-oge]');
     if (!a) return;
     e.preventDefault();
-    const grup = a.closest('[data-galeri], [data-kesfet], .gelisim__medya') || document;
-    const ogeler = $$('[data-isik-oge]', grup);
-    isikAc(ogeler.map((x) => ({ src: x.getAttribute('href'), tip: x.dataset.tip || 'foto', poster: x.dataset.poster, not: x.dataset.not || $('img', x)?.alt || '', link: x.dataset.link })), ogeler.indexOf(a), ogeler.map((x) => $('img, video', x) || x));
+    grup = a.closest('[data-galeri], [data-kesfet], .gelisim__medya') || document;
+    isikAc(...grupOku(), $$('[data-isik-oge]', grup).indexOf(a));
   });
   // Video kartı: kartın yerinden büyüyüp sesli oynatıcı olur; sağa sola geçilerek şeritteki tüm videolar izlenir
-  const reelOge = (x) => { const v = $('video', x); return { src: v.dataset.src || v.currentSrc || v.src, tip: 'video', poster: v.getAttribute('poster') ? v.poster : '', not: $('figcaption', x)?.textContent.trim(), link: x.dataset.link }; };
-  const reelAc = (r) => { const kart = $$('[data-reel]', r.parentElement); isikAc(kart.map(reelOge), kart.indexOf(r), kart.map((x) => $('video', x))); };
+  const reelOge = (x) => { const v = $('video', x); return { src: v.dataset.src || v.currentSrc || v.src, tip: 'video', poster: v.getAttribute('poster') ? v.poster : '', not: $('.reel__yazi, .hero__video-yazi', x)?.textContent.trim(), link: x.dataset.link }; };
+  const reelAc = (r) => { const kart = $$('[data-reel]', r.parentElement); grup = null; isikAc(kart.map(reelOge), kart.map((x) => $('video', x)), kart.indexOf(r)); };
   // Ana sayfadaki küçük video kartı: tıklayınca şeritteki videolar onun yerinden açılır
   const heroVideoAc = (h) => {
-    const hv = $('video', h); const kart = $$('[data-videolar] [data-reel]');
+    const hv = $('video', h); const hsrc = hv.dataset.src; const kart = $$('[data-videolar] [data-reel]');
     const ogeler = kart.map(reelOge); const kaynak = kart.map((x) => $('video', x));
     const tam = (u) => { try { return new URL(u, location.href).href; } catch { return u; } };
-    let i = ogeler.findIndex((o) => tam(o.src) === tam(hv.currentSrc || hv.src));
-    if (i < 0) { ogeler.unshift({ src: hv.currentSrc || hv.src, tip: 'video', poster: hv.getAttribute('poster') ? hv.poster : '', not: 'Derslerden' }); kaynak.unshift(hv); i = 0; } else kaynak[i] = hv;
-    isikAc(ogeler, i, kaynak);
+    let i = ogeler.findIndex((o) => tam(o.src) === tam(hsrc));
+    if (i < 0) { ogeler.unshift({ src: hsrc, tip: 'video', poster: hv.getAttribute('poster') ? hv.poster : '', not: 'Yüzme videosu' }); kaynak.unshift(hv); i = 0; } else kaynak[i] = hv;
+    grup = null; isikAc(ogeler, kaynak, i);
   };
   document.addEventListener('click', (e) => {
     const r = e.target.closest('[data-reel]'); if (r) { reelAc(r); return; }
@@ -253,8 +280,8 @@
   // ── Sonsuz kaydırma (galeri, videolar): aşağı yaklaştıkça sonraki sayfa /api/akis/'tan eklenir ──
   const kesfetHtml = (o) => (o.tip === 'video'
     ? `<a class="kesfet__oge kesfet__oge--video${o.yan ? ' kesfet__oge--sag' : ''}" href="${esc(o.src)}" data-isik-oge data-tip="video"${o.poster ? ` data-poster="${esc(o.poster)}"` : ''} data-not="${esc(o.not || '')}"${o.link ? ` data-link="${esc(o.link)}"` : ''}><video muted loop playsinline preload="none"${o.poster ? ` poster="${esc(o.poster)}"` : ''} data-src="${esc(o.src)}"></video><svg class="reel__ikon" aria-hidden="true"><use href="#i-reel"/></svg>${o.not ? `<span class="kesfet__not">${esc(o.not)}</span>` : ''}</a>`
-    : `<a class="kesfet__oge" href="${esc(o.src)}" data-isik-oge data-not="${esc(o.alt || '')}"><img src="${esc(o.kucuk || o.src)}" alt="${esc(o.alt || 'Derslerden bir kare')}" loading="lazy"></a>`);
-  const izgaraHtml = (o) => `<a class="izgara__oge" href="${esc(o.src)}" data-isik-oge data-not="${esc(o.alt || '')}"><img src="${esc(o.kucuk || o.src)}" alt="${esc(o.alt || 'Derslerden bir kare')}" loading="lazy"></a>`;
+    : `<a class="kesfet__oge" href="${esc(o.src)}" data-isik-oge data-not="${esc(o.alt || '')}"><img src="${esc(o.kucuk || o.src)}" alt="${esc(o.alt || 'Havuzdan bir kare')}" loading="lazy"></a>`);
+  const izgaraHtml = (o) => `<a class="izgara__oge" href="${esc(o.src)}" data-isik-oge data-not="${esc(o.alt || '')}"><img src="${esc(o.kucuk || o.src)}" alt="${esc(o.alt || 'Havuzdan bir kare')}" loading="lazy"></a>`;
   $$('[data-sonsuz]').forEach((kap) => {
     const tur = kap.dataset.sonsuz;
     const devam = kap.nextElementSibling?.matches('[data-sonsuz-devam]') ? kap.nextElementSibling : null;
@@ -266,7 +293,7 @@
     let gozcu = null;
     const getir = async () => {
       if (yukleniyor || bitti) return;
-      yukleniyor = true; isaret.classList.add('yukleniyor');
+      yukleniyor = true; durum.textContent = ''; isaret.classList.add('yukleniyor');
       try {
         const r = await fetch(`/api/akis/?tur=${encodeURIComponent(tur)}&sayfa=${sayfa + 1}`, { headers: { Accept: 'application/json' } });
         if (!r.ok) throw new Error(String(r.status));
@@ -277,18 +304,27 @@
         videolariBagla(kap);
         if (!az) yeni.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: Math.min(i, 8) * 40, easing: EASE, fill: 'backwards' }));
         sayfa = v.sayfa;
-        if (!v.devam) { bitti = true; gozcu?.disconnect(); isaret.remove(); durum.textContent = 'Hepsi bu kadar. Yenileri için Instagram’ı takip edin.'; }
+        if (!v.devam) { bitti = true; devamlar.delete(kap); gozcu?.disconnect(); isaret.remove(); durum.textContent = 'Hepsi bu kadar. Yenileri için Instagram’ı takip edin.'; }
+        if (!isik.hidden && grup === kap) { [liste, kaynaklar] = grupOku(); sayac(); }
       } catch {
         durum.innerHTML = 'Yüklenemedi. <button type="button" class="btn btn--cizgi">Tekrar dene</button>';
-        $('button', durum).addEventListener('click', () => { durum.textContent = ''; getir(); }, { once: true });
+        $('button', durum).addEventListener('click', getir, { once: true });
       } finally {
         yukleniyor = false; isaret.classList.remove('yukleniyor');
-        // Ekran hâlâ dolmadıysa bir sayfa daha
-        if (!bitti && isaret.isConnected && !durum.textContent && isaret.getBoundingClientRect().top < innerHeight + 600) requestAnimationFrame(getir);
+        // İşaret hâlâ görünür alandaysa gözcü yeniden haber versin (ekran dolana kadar sayfa sayfa sürer)
+        if (!bitti && !durum.textContent) { gozcu.unobserve(isaret); gozcu.observe(isaret); }
       }
     };
     gozcu = new IntersectionObserver((g) => { if (g[0].isIntersecting) getir(); }, { rootMargin: '0px 0px 900px 0px' });
-    gozcu.observe(isaret);
+    gozcu.observe(isaret); devamlar.set(kap, getir);
+  });
+
+  // ── Havuz haritası: Google'dan yalnız istenince yüklenir ──
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-harita]'); if (!b) return;
+    const f = document.createElement('iframe');
+    f.src = b.dataset.harita; f.title = b.dataset.baslik; f.referrerPolicy = 'no-referrer-when-downgrade';
+    b.closest('.harita').replaceWith(f); f.focus({ preventScroll: true });
   });
 
   // ── Sayfalar arası geçiş: tıklanan kart görseli yeni sayfanın büyük görseline dönüşür (View Transitions, desteklemeyen tarayıcıda normal geçiş) ──

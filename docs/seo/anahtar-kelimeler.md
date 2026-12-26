@@ -18,6 +18,12 @@ Semrush ve Google Ads Anahtar Kelime Planlayıcı giriş istediği için arama h
 
 yüzme korkusu (neden olur, nasıl yenilir, yetişkinlerde, çocuklarda), yüzme öğrenmek istiyorum ama korkuyorum, yüzme nasıl öğrenilir, yüzme öğrenmek ne kadar sürer, yüzme öğrenmek zor mu, suyun üstünde nasıl kalınır, yüzerken burna su kaçması, serbest stil nefes, yüzme stilleri, yüzme gözlüğü seçimi, yüzme için gerekli malzemeler, kaç yaşında yüzmeye başlanır, bebek yüzme, yüzmenin faydaları, yüzme kilo verdirir mi, hamilelikte yüzme, regl döneminde yüzme, haşema ile yüzme, denizde yüzme güvenliği.
 
+### Aynı sorguya iki sayfa yarışmasın
+
+- “Ankara kadın yüzme hocası, kadınlar için yüzme dersi” sorgusunun sayfası `/kadinlar-icin-yuzme-dersi-ankara/`. Aynı konudaki blog yazısı “kadın eğitmenle çalışmanın avantajları” sorusunu yanıtlar ve ilk paragrafta ders sayfasına link verir.
+- Korku yazıları sırayla birbirine bağlı: `yuzme-korkusu-neden-olur` (sebep) → `su-korkusu-nasil-yenilir` (alıştırmalar) → `yetiskinlerde-yuzme-korkusu` (ilk ders ve derse başlama).
+- Yeni yazıda en az bir ders sayfasına metin içinden link verin. Sağlık yazılarında açılıp okunmuş 1-3 güvenilir kaynak bulunsun.
+
 ## Yerel görünürlük için sitenin dışında yapılacaklar
 
 - Google İşletme Profili (Eryaman ve varsa Batıkent için), kategori “Yüzme eğitmeni”, siteye bağlantı, fotoğraflar, yorum istemek.

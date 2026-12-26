@@ -1,9 +1,14 @@
 'use client';
 // Panelin ortak parçaları: yükleme, alan bileşenleri, sıralama düğmeleri, medya seçici.
 import { useEffect, useRef, useState } from 'react';
+import { PARCA_BOYU } from '@/lib/yardimci';
 
 export const yeniId = () => Math.random().toString(36).slice(2, 10);
-export const bugun = () => new Date().toISOString().slice(0, 10);
+export const FOTO_KABUL = 'image/jpeg,image/png,image/webp'; // iPhone bu listeyle HEIC fotoğrafı kendisi JPG'ye çevirir
+export const VIDEO_KABUL = 'video/mp4,video/quicktime,video/webm,video/*';
+export const HEVC_UYARI = 'Yüklendi, ama bu video bazı telefon ve bilgisayarlarda açılmaz. iPhone’da Ayarlar → Kamera → Biçimler → En Uyumlu seçip çekerseniz herkeste açılır.';
+// Alanlar hem değer hem (öncekiDeğer) => yeniDeğer işlevi gönderebilir: yükleme sürerken yazılanlar ezilmesin
+export const uygula = (x, onceki) => (typeof x === 'function' ? x(onceki) : x);
 export const tasi = (liste, i, d) => {
   const j = i + d;
   if (j < 0 || j >= liste.length) return liste;
@@ -12,22 +17,59 @@ export const tasi = (liste, i, d) => {
 export const cikar = (liste, i) => liste.filter((_, k) => k !== i);
 export const degistir = (liste, i, deger) => liste.map((x, k) => (k === i ? deger : x));
 
-// Dosyayı doğrudan gövde olarak gönderir; ilerleme yüzdesi için XHR
-export function yukle(dosya, tur, ilerleme) {
+let suren = 0;
+export const yuklemeSuruyor = () => suren > 0;
+
+const bekle = (ms) => new Promise((r) => { setTimeout(r, ms); });
+
+// Tek parçayı gönderir; ilerleme için XHR. 2 dakika hiç kıpırdamayan bağlantı kopmuş sayılır.
+function parcaGonder(adres, parca, ilerleme) {
   return new Promise((coz, reddet) => {
     const x = new XMLHttpRequest();
-    x.open('POST', `/api/panel/yukle/?tur=${tur}`);
-    x.setRequestHeader('Content-Type', dosya.type || 'application/octet-stream');
-    x.upload.onprogress = (e) => { if (e.lengthComputable && ilerleme) ilerleme(Math.round((e.loaded / e.total) * 100)); };
+    let saat;
+    const kur = () => { clearTimeout(saat); saat = setTimeout(() => x.abort(), 120000); };
+    const kopuk = () => { clearTimeout(saat); reddet(Object.assign(new Error('Bağlantı koptu. İnternetinizi kontrol edip tekrar deneyin.'), { gecici: true })); };
+    x.open('POST', adres);
+    x.setRequestHeader('Content-Type', 'application/octet-stream');
+    x.upload.onprogress = (e) => { kur(); ilerleme(e.loaded); };
     x.onload = () => {
+      clearTimeout(saat);
       let v = {};
       try { v = JSON.parse(x.responseText); } catch { /* boş */ }
-      if (x.status === 401) { reddet(new Error('Oturum kapandı. Sayfayı yenileyip tekrar giriş yapın.')); return; }
-      if (x.status >= 400) reddet(new Error(v.hata || 'Yüklenemedi.')); else coz(v);
+      if (x.status < 400) { coz(v); return; }
+      const mesaj = x.status === 401 ? 'Oturum kapandı. Yeni sekmede /panel/ adresinden giriş yapın, sonra dosyayı burada tekrar yükleyin.' : v.hata || `Yüklenemedi (hata ${x.status}). Biraz sonra tekrar deneyin.`;
+      reddet(Object.assign(new Error(mesaj), { gecici: x.status === 408 || (x.status >= 500 && x.status !== 507) }));
     };
-    x.onerror = () => reddet(new Error('Bağlantı koptu. İnternetinizi kontrol edip tekrar deneyin.'));
-    x.send(dosya);
+    x.onerror = kopuk; x.onabort = kopuk;
+    kur();
+    x.send(parca);
   });
+}
+
+// Dosyayı parçalara bölüp sırayla yükler; kopan parça 3 kez yeniden denenir. ilerleme: dosyanın tamamı üzerinden yüzde
+export async function yukle(dosya, tur, ilerleme = () => {}) {
+  if (!dosya.size) throw new Error('Dosya boş.');
+  const kimlik = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  suren += 1;
+  try {
+    for (let n = 0; ; n += 1) {
+      const bas = n * PARCA_BOYU;
+      const parca = dosya.slice(bas, bas + PARCA_BOYU);
+      for (let deneme = 0; ; deneme += 1) {
+        try {
+          const v = await parcaGonder(`/api/panel/yukle/?tur=${tur}&kimlik=${kimlik}&parca=${n}&boyut=${dosya.size}`, parca, (g) => ilerleme(Math.min(100, Math.round(((bas + g) / dosya.size) * 100))));
+          if (v.src) return v;
+          break;
+        } catch (e) {
+          if (!e.gecici || deneme === 3) throw e;
+          await bekle(2000 * (deneme + 1));
+        }
+      }
+    }
+  } catch (e) {
+    fetch(`/api/panel/yukle/?kimlik=${kimlik}`, { method: 'DELETE' }).catch(() => {}); // sunucudaki yarım dosya
+    throw e;
+  } finally { suren -= 1; }
 }
 
 // Videonun 0,5. saniyesinden kapak resmi çıkarır (tarayıcı videoyu açabiliyorsa)
@@ -52,7 +94,7 @@ export async function kapakCikar(dosya) {
 export const videoMu = (f) => f.type.startsWith('video/') || /\.(mp4|mov|webm|m4v)$/i.test(f.name);
 
 // Gizli dosya girişi + düğme
-export function DosyaSec({ etiket, kabul = 'image/*', coklu = false, sec, sinif = 'dugme dugme--ikincil', devre }) {
+export function DosyaSec({ etiket, kabul = FOTO_KABUL, coklu = false, sec, sinif = 'dugme dugme--ikincil', devre }) {
   const r = useRef(null);
   return (
     <>
@@ -90,14 +132,14 @@ export function MedyaSecici({ acik, kapat, sec, ogeler, baslik = 'Galeriden seç
   );
 }
 
-function GorselAlani({ deger, degis, video, galeri, videolar, bos }) {
+function GorselAlani({ deger, degis, video, galeri, videolar, bos, zorunlu }) {
   const [durum, setDurum] = useState('');
   const [secici, setSecici] = useState(false);
   const yukleVe = async ([f]) => {
     setDurum('Yükleniyor… %0');
     try {
       const v = await yukle(f, video ? 'video' : 'gorsel', (p) => setDurum(`Yükleniyor… %${p}`));
-      degis(v.src); setDurum('');
+      degis(v.src); setDurum(v.hevc ? HEVC_UYARI : '');
     } catch (e) { setDurum(e.message); }
   };
   return (
@@ -108,9 +150,9 @@ function GorselAlani({ deger, degis, video, galeri, videolar, bos }) {
           : <span>{bos || (video ? 'Video yok' : 'Görsel yok')}</span>}
       </div>
       <div className="medya-alani__dugmeler">
-        <DosyaSec etiket={video ? 'Video yükle' : 'Fotoğraf yükle'} kabul={video ? 'video/mp4,video/quicktime,video/webm,video/*' : 'image/*'} sec={yukleVe} sinif="dugme" devre={durum.startsWith('Yükleniyor')} />
+        <DosyaSec etiket={video ? 'Video yükle' : 'Fotoğraf yükle'} kabul={video ? VIDEO_KABUL : FOTO_KABUL} sec={yukleVe} sinif="dugme" devre={durum.startsWith('Yükleniyor')} />
         <button type="button" className="dugme dugme--ikincil" onClick={() => setSecici(true)}>{video ? 'Videolardan seç' : 'Galeriden seç'}</button>
-        {deger ? <button type="button" className="dugme dugme--metin" onClick={() => degis('')}>Kaldır</button> : null}
+        {deger && !zorunlu ? <button type="button" className="dugme dugme--metin" onClick={() => degis('')}>Kaldır</button> : null}
         {durum ? <small className={durum.startsWith('Yükleniyor') ? 'ipucu' : 'hata'}>{durum}</small> : null}
       </div>
       <MedyaSecici acik={secici} kapat={() => setSecici(false)} video={video} ogeler={video ? videolar : galeri} sec={(o) => degis(o.src)} baslik={video ? 'Videolardan seç' : 'Galeriden seç'} />
@@ -125,6 +167,9 @@ function EtiketAlani({ deger = [], degis }) {
   );
 }
 
+// "Bu … silmek istiyor musunuz?" için
+export const NEYI = { Soru: 'soruyu', Madde: 'maddeyi', Adım: 'adımı', Havuz: 'havuzu' };
+
 function ListeAlani({ alan, deger = [], degis, ortam }) {
   const yeni = () => Object.fromEntries(alan.alanlar.map((a) => [a.ad, '']));
   const max = alan.max || 30;
@@ -132,11 +177,11 @@ function ListeAlani({ alan, deger = [], degis, ortam }) {
     <div className="alt-liste">
       {deger.map((o, i) => (
         <div className="alt-liste__oge" key={i}>
-          <div className="alt-liste__bas"><b>{alan.oge || 'Öğe'} {i + 1}</b><Sira i={i} n={deger.length} tasiFn={(k, d) => degis(tasi(deger, k, d))} sil={alan.ekle ? (k) => degis(cikar(deger, k)) : null} ad={(alan.oge || 'öğe').toLocaleLowerCase('tr') + 'yi'} /></div>
-          {alan.alanlar.map((a) => <Alan key={a.ad} alan={a} deger={o[a.ad]} degis={(x) => degis(degistir(deger, i, { ...o, [a.ad]: x }))} ortam={ortam} />)}
+          <div className="alt-liste__bas"><b>{alan.oge || 'Öğe'} {i + 1}</b><Sira i={i} n={deger.length} tasiFn={(k, d) => degis((l) => tasi(l, k, d))} sil={alan.ekle ? (k) => degis((l) => cikar(l, k)) : null} ad={NEYI[alan.oge]} /></div>
+          {alan.alanlar.map((a) => <Alan key={a.ad} alan={a} deger={o[a.ad]} degis={(x) => degis((l) => degistir(l, i, { ...l[i], [a.ad]: uygula(x, l[i][a.ad]) }))} ortam={ortam} />)}
         </div>
       ))}
-      {alan.ekle && deger.length < max ? <button type="button" className="dugme dugme--ikincil" onClick={() => degis([...deger, yeni()])}>+ {alan.oge || 'Öğe'} ekle</button> : null}
+      {alan.ekle && deger.length < max ? <button type="button" className="dugme dugme--ikincil" onClick={() => degis((l = []) => [...l, yeni()])}>+ {alan.oge || 'Öğe'} ekle</button> : null}
     </div>
   );
 }
@@ -152,7 +197,7 @@ export function Alan({ alan, deger, degis, ortam = {} }) {
       break;
     case 'gorsel':
     case 'video':
-      girdi = <GorselAlani bos={alan.bos} deger={deger} degis={degis} video={alan.tur === 'video'} galeri={ortam.galeri || []} videolar={ortam.videolar || []} />;
+      girdi = <GorselAlani bos={alan.bos} zorunlu={alan.zorunlu} deger={deger} degis={degis} video={alan.tur === 'video'} galeri={ortam.galeri || []} videolar={ortam.videolar || []} />;
       break;
     case 'etiketler':
       girdi = <EtiketAlani deger={deger || []} degis={degis} />;
@@ -161,7 +206,9 @@ export function Alan({ alan, deger, degis, ortam = {} }) {
       girdi = <ListeAlani alan={alan} deger={deger || []} degis={degis} ortam={ortam} />;
       break;
     case 'link':
-      girdi = <input id={kimlik} type="url" inputMode="url" value={deger || ''} placeholder="https://…" onChange={(e) => degis(e.target.value.trim())} />;
+    case 'instagram':
+    case 'harita':
+      girdi = <input id={kimlik} inputMode="url" autoCapitalize="none" autoCorrect="off" value={deger || ''} placeholder="https://…" onChange={(e) => degis(e.target.value.trim())} />;
       break;
     default:
       girdi = <input id={kimlik} value={deger || ''} maxLength={alan.max} onChange={(e) => degis(e.target.value)} />;

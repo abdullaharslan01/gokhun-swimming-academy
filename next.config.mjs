@@ -15,9 +15,11 @@ export default {
   trailingSlash: true,
   output: 'standalone',
   poweredByHeader: false,
+  compress: false, // sıkıştırmayı Caddy yapar; Node'un işlemcisi sayfaya kalsın
   reactStrictMode: true,
   env: { SURUM },
   serverExternalPackages: ['sharp'],
+  images: { unoptimized: true }, // kullanılmayan /_next/image ucu kapalı (sunucuyu yorabiliyordu)
   async headers() {
     return [
       { source: '/:yol*', headers: GUVENLIK },

@@ -60,15 +60,21 @@ try {
   }
 
   const sitemap = await (await fetch(`${ADRES}/sitemap.xml`)).text();
-  const yollar = [...sitemap.matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
+  const yollar = new Set([...sitemap.matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)].map((m) => m[1]));
   let sayi = 0;
   for (const y of yollar) {
     const r = await fetch(ADRES + y);
     if (!r.ok) throw new Error(`${y} → ${r.status}`);
-    await yaz(path.join(y, 'index.html'), htmlDuzelt(await r.text()));
+    const html = await r.text();
+    // Sitemap'te olmayan ama link verilen sayfalar da kaydedilsin (döngü sonradan eklenenleri de gezer)
+    for (const [, l] of html.matchAll(/<a\b[^>]*\shref="(\/(?:[a-z0-9-]+\/)*)[#"]/g)) if (!l.startsWith('/panel/')) yollar.add(l);
+    await yaz(path.join(y, 'index.html'), htmlDuzelt(html));
     sayi += 1;
   }
-  await yaz('404.html', htmlDuzelt(await (await fetch(`${ADRES}/bu-sayfa-yok-onizleme/`)).text()));
+  // Üç parçalı adres: hiçbir rotaya uymadığı için 404 sayfası tam HTML gelir
+  const yok = await (await fetch(`${ADRES}/onizleme/yok/sayfa/`)).text();
+  if (!yok.includes('<h1')) throw new Error('404 sayfası boş geldi');
+  await yaz('404.html', htmlDuzelt(yok));
   for (const d of ['robots.txt', 'llms.txt', 'sitemap.xml']) await yaz(d, await (await fetch(`${ADRES}/${d}`)).text());
   await yaz('.nojekyll', '');
   console.log(`✓ dist/ hazır: ${sayi} sayfa · BASE=${B} · noindex`);

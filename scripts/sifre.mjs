@@ -45,4 +45,6 @@ fs.writeFileSync(dosya, JSON.stringify({
   anahtar: crypto.randomBytes(32).toString('base64url'),
 }, null, 1), { mode: 0o600 });
 fs.chmodSync(dosya, 0o600);
+// Konteynerde root olarak çalışır; uygulama kullanıcısı da okuyabilsin diye dosyayı klasörün sahibine ver
+if (process.getuid?.() === 0) { const s = fs.statSync(KLASOR); fs.chownSync(dosya, s.uid, s.gid); }
 console.log('✓ Panel şifresi kaydedildi. Giriş adresi: /panel/');
