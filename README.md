@@ -44,7 +44,7 @@ Gökhun Hoca telefonundan `/panel/` adresine girer. Sol menü:
 - **Videolar:** reels/video yükleme (kapak resmi videodan otomatik alınır), başlık, isteğe bağlı Instagram linki, sıralama.
 - **Öğrenci gelişimleri:** ad, grup, seviye, kısa hikâye, ilk ders → bugün fotoğraf/videoları. Öğrencinin ya da velinin yazılı izni işaretlenmeden kaydedilmez.
 - **Blog:** yeni yazı, düzenleyici (başlık, kalın, liste, link, alıntı), kapak, sık sorulanlar, taslak.
-- **Sayfalar:** ana sayfanın bütün başlık ve metinleri, büyük fotoğraf ve video; 5 ders sayfası; eğitmenler (portre); seviyeler; SSS; kayıt adımları; ders akışı; havuzlar.
+- **Sayfalar:** ana sayfanın bütün başlık ve metinleri, büyük fotoğraf ve video; 5 ders sayfası (hazırlık listesi ve veliler bölümü dahil); Eryaman sayfası; eğitmenler (portre); seviyeler; SSS; kayıt adımları; ders akışı; havuzlar.
 - **İletişim bilgileri:** telefon, WhatsApp, e-posta, Instagram, bölgeler, alt bilgi.
 
 Her bölüm ayrı kaydedilir ve sitede hemen görünür. Fotoğraflar telefon yönüne göre döndürülür, en çok 2000 px WebP'ye çevrilir, GPS/EXIF bilgileri atılır, galeri için 640 px küçük kopyası üretilir. Videoların (mp4/mov/webm, en çok 400 MB) konum bilgisi silinir, görüntüsüne dokunulmaz; dosyalar 20 MB'lık parçalarla yüklenir. Siteden kaldırılan fotoğraf/video kayıtla birlikte sunucudan hemen silinir; hiç kullanılmayan yüklemeler bir gün sonra.

@@ -24,6 +24,8 @@
   const t = {};
   let adim = 'kim';
   let basladi = false;
+  let sonTur = '';
+  let sohbet = 0; // baştan başlayınca artar; eski sohbetin yolda kalan mesajları durur
 
   const saat = () => new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   const asagi = () => govde.scrollTo({ top: govde.scrollHeight, behavior: 'smooth' });
@@ -44,7 +46,14 @@
     govde.append(y); asagi();
     setTimeout(() => { y.remove(); r(); }, ms);
   });
-  const bot = async (...metinler) => { for (const m of metinler) { await yaziyor(450 + Math.min(m.length * 7, 650)); balon(m); } };
+  const bot = async (...metinler) => {
+    const bu = sohbet;
+    for (const m of metinler) {
+      await yaziyor(450 + Math.min(m.length * 7, 650));
+      if (bu !== sohbet) return new Promise(() => {});
+      balon(m);
+    }
+  };
   const hizli = (secenekler, sec) => {
     const k = document.createElement('div');
     k.className = 'wa__hizli';
@@ -129,7 +138,7 @@
       k.className = 'wa__hizli';
       const bas = document.createElement('button');
       bas.type = 'button'; bas.textContent = 'Baştan başla';
-      bas.onclick = () => { k.remove(); kok.focus({ preventScroll: true }); yazma(); Object.keys(t).forEach((x) => delete t[x]); adim = 'kim'; sor(); };
+      bas.onclick = () => { k.remove(); kok.focus({ preventScroll: true }); yazma(); Object.keys(t).forEach((x) => delete t[x]); adim = 'kim'; sonTur = ''; sor(); };
       const git = document.createElement('a');
       git.className = 'btn btn--wa'; git.href = waUrl(m); git.target = '_blank'; git.rel = 'noopener';
       git.textContent = 'WhatsApp’ta gönder →';
@@ -151,10 +160,11 @@
     document.body.classList.add('wa-acik');
     kok.focus({ preventScroll: true });
     fab?.classList.remove('ipucu');
-    if (basladi) return;
-    basladi = true;
+    const tur = onSecim || (basladi ? '' : kok.dataset.tur);
+    if (basladi && (!tur || tur === sonTur)) return;
+    if (basladi) { sohbet += 1; yazma(); govde.replaceChildren(); Object.keys(t).forEach((x) => delete t[x]); adim = 'kim'; }
+    basladi = true; sonTur = tur;
     await bot('Merhaba 👋 Gökhun Swimming’e hoş geldiniz.', 'Birkaç kısa soruyla mesajınızı hazırlayalım; tek dokunuşla WhatsApp’tan gönderirsiniz.');
-    const tur = onSecim || kok.dataset.tur;
     if (ON_DERS[tur]) t.ders = ON_DERS[tur];
     const secim = ON[tur];
     if (secim) {

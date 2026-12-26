@@ -372,6 +372,7 @@ html:not(.js) .harita { display: none; }
 .havuz-kart .adres { display: flex; gap: .45rem; color: var(--lacivert); font-weight: 600; font-size: .95rem; }
 .havuz-kart .adres .ik { color: var(--mavi); margin-top: .2rem; }
 .havuz-kart p { color: var(--soluk); }
+.havuz-kart .baglanti { margin-right: 1.2rem; }
 .baglanti { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; text-decoration: none; }
 @media (max-width: 800px) { .havuzlar { grid-template-columns: 1fr; } }
 
@@ -420,6 +421,29 @@ html:not(.js) .harita { display: none; }
 .maddeler h2 { font-size: 1.3rem; margin: .6rem 0 .5rem; }
 .maddeler p { color: var(--soluk); margin: 0; }
 @media (max-width: 860px) { .maddeler { grid-template-columns: 1fr; } }
+
+/* İlk dersten önce, veliler, ulaşım, ücret listesi */
+.hazirlik { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+.hazirlik__liste { list-style: none; padding: 0; margin: 0 0 1.4rem; display: grid; gap: 1rem; }
+.kap:not(.hazirlik) > div > .hazirlik__liste { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.kap > .ulasim > .hazirlik__liste.hazirlik__liste { grid-template-columns: 1fr; margin: 0; }
+.hazirlik__liste li { display: flex; gap: .9rem; padding: 1.1rem 1.2rem; border-radius: 18px; background: var(--su); }
+.hazirlik__liste .ik { flex: none; width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: #fff; color: var(--mavi); }
+.hazirlik__liste h3 { font-size: 1.08rem; margin: .25rem 0 .25rem; }
+.hazirlik__liste p { margin: 0; color: var(--soluk); font-size: .95rem; }
+.veli { padding: clamp(1.5rem, 3vw, 2.2rem); border-radius: var(--r); background: var(--lacivert); color: #d6e9f7; }
+.veli h2 { color: #fff; font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+.veli p:last-child { margin-bottom: 0; }
+.ulasim { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; align-items: start; }
+.ucretler { list-style: none; padding: 0; margin: 0 0 1.4rem; background: #fff; border-radius: var(--r); box-shadow: var(--golge); overflow: hidden; }
+.ucretler li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.4rem; }
+.ucretler li + li { border-top: 1px solid var(--cizgi); }
+.ucretler h3 { font-size: 1.12rem; margin: 0; }
+.ucretler h3 a { color: var(--lacivert); }
+.ucretler p { margin: .15rem 0 0; color: var(--soluk); font-size: .93rem; }
+.ucretler .btn { flex: none; }
+@media (max-width: 900px) { .hazirlik, .ulasim { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .ucretler li { padding: .9rem 1rem; } }
 
 /* Yazı sayfası */
 .yazi__bas { padding: clamp(2rem, 5vw, 3.5rem) 0 1.5rem; background: linear-gradient(180deg, #fff, var(--su)); }

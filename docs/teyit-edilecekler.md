@@ -46,6 +46,13 @@ Cevap gelene kadar sitede ve yazılarda bu konularda tahmini bilgi yazılmaz. Su
 12. Gökhun Hoca: bölüm ve mezuniyet yılı, antrenörlük belgesi ve kademesi, cankurtaran ya da ilk yardım belgesi, kaç yıldır ders verdiği, kısa hikâyesi.
 13. Nefise Hoca: tam adı, eğitimi, belgeleri, hangi havuzda ve günlerde ders verdiği, adının ve fotoğrafının yayımlanmasına izni.
 
+**Sayfalara eklenebilecekler (öğrenilince)**
+
+- İki havuzun hafta içi ve hafta sonu saatleri, bakım günleri
+- Havuzun uzunluğu, kulvar sayısı, sığ bölümün derinliği
+- Velilerin dersi izleyebileceği yer, otopark, metro çıkışından yürüme süresi
+- Batıkent havuzunun adı ve adresi (gelince Eryaman'daki gibi bir Batıkent sayfası açılır)
+
 **Sitede yazan sözler (doğru değilse kaldıralım)**
 
 - Eğitmen her derste, ders boyunca suyun içinde mi? (ana sayfa rozeti)

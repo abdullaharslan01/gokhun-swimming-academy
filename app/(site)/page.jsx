@@ -1,11 +1,11 @@
 import { icerik } from '@/lib/depo';
 import { tohum } from '@/lib/tohum';
 import { ornekVar, yuklenmis } from '@/lib/akis';
-import { gercekGelisim } from '@/lib/yardimci';
+import { gercekGelisim, eryamanMi } from '@/lib/yardimci';
 import { meta, tamUrl, isletmeSemasi, kisiSemalari, sssSemasi, KIMLIK } from '@/lib/seo';
 import { Sayfa, Ik, WaDugme, Zengin, Vurgulu, fotoSet } from '@/components/kabuk';
 import {
-  BolumBas, Serit, SeviyeBolumu, EgitmenKarti, ReelSeridi, Gelisimler, GaleriOnizleme, SssBolumu, YaziKarti, yayindakiYazilar,
+  BolumBas, Serit, SeviyeBolumu, EgitmenKarti, ReelSeridi, Gelisimler, GaleriOnizleme, HavuzKarti, UcretBolumu, SssBolumu, YaziKarti, yayindakiYazilar,
 } from '@/components/bolumler';
 
 const GUVEN_IKON = ['kisi', 'kalp', 'sicak', 'kalkan'];
@@ -109,19 +109,11 @@ export default function AnaSayfa() {
       <section className="bolum" id="havuzlar" aria-labelledby="hav-b"><div className="kap">
         <BolumBas ikon="pin" kicker="Nerede?" baslik={ana.havuzBaslik} aciklama={ana.havuzAciklama} id="hav-b" />
         <div className="havuzlar">
-          {v.havuzlar.map((h, i) => (
-            <article className="havuz-kart" key={i}>
-              {h.gomulu ? (
-                <div className="harita">
-                  <button type="button" className="btn btn--cizgi" data-harita={h.gomulu} data-baslik={`${h.ad} haritası`} aria-label={`Haritayı göster: ${h.ad}`}><Ik ad="pin" />Haritayı göster</button>
-                  <small>Harita Google’dan yüklenir.</small>
-                </div>
-              ) : null}
-              <div><h3>{h.ad}</h3><p className="adres"><Ik ad="pin" />{h.adres}</p><p>{h.not}</p>{h.harita ? <a className="baglanti" href={h.harita} target="_blank" rel="noopener">Yol tarifi al<Ik ad="sag" /></a> : null}</div>
-            </article>
-          ))}
+          {v.havuzlar.map((h, i) => <HavuzKarti key={i} h={h}>{eryamanMi(h) ? <a className="baglanti" href="/eryaman-yuzme-kursu/">Eryaman’da dersler ve ulaşım<Ik ad="sag" /></a> : null}</HavuzKarti>)}
         </div>
       </div></section>
+
+      <UcretBolumu baslik={ana.ucretBaslik} aciklama={ana.ucretAciklama} sinif="bolum--su" />
 
       <SssBolumu liste={v.sss} baslik={ana.sssBaslik} />
 

@@ -6,7 +6,8 @@ Semrush ve Google Ads Anahtar Kelime Planlayıcı giriş istediği için arama h
 
 | Sorgu | Sayfa |
 |---|---|
-| ankara yüzme kursu, eryaman yüzme kursu, etimesgut / batıkent / sincan yüzme kursu | Ana sayfa |
+| ankara yüzme kursu, batıkent / sincan yüzme kursu | Ana sayfa |
+| eryaman yüzme kursu, etimesgut yüzme kursu | /eryaman-yuzme-kursu/ |
 | ankara yetişkin yüzme kursu, yetişkinler için yüzme kursu | /yetiskin-yuzme-kursu-ankara/ |
 | ankara kadın yüzme hocası, bayan yüzme hocası, kadınlar için yüzme kursu | /kadinlar-icin-yuzme-dersi-ankara/ |
 | ankara çocuk yüzme kursu, eryaman çocuk yüzme kursu | /cocuk-yuzme-kursu-ankara/ |

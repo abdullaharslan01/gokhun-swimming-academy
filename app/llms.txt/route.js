@@ -7,7 +7,7 @@ import { gercekGelisim } from '@/lib/yardimci';
 export const dynamic = 'force-dynamic';
 
 export function GET() {
-  const { site, ana, egitmenler, havuzlar, hizmetler, sss, galeri, videolar, gelisimler } = icerik();
+  const { site, ana, egitmenler, havuzlar, hizmetler, eryaman, sss, galeri, videolar, gelisimler } = icerik();
   const metin = `# ${site.ad}
 
 > ${ana.seoAciklama}
@@ -22,6 +22,7 @@ export function GET() {
 ${hizmetler.map((h) => `- [${h.baslik}](${tamUrl(`/${h.slug}/`)}): ${h.aciklama}`).join('\n')}
 
 ## Sayfalar
+- [${eryaman.baslik}](${tamUrl('/eryaman-yuzme-kursu/')}): ${eryaman.aciklama}
 ${gercekGelisim(gelisimler) || process.env.TEK_SAYFA === '1' ? `- [Öğrenci gelişimleri](${tamUrl('/ogrenci-gelisimleri/')}): öğrencilerin izniyle ilk dersten bugüne fotoğraf ve videolar.\n` : ''}- [Fotoğraf galerisi](${tamUrl('/galeri/')}): ${ornekVar(galeri) ? 'yüzme fotoğrafları (bir kısmı örnek görsel)' : 'derslerden fotoğraflar'}.
 - [Yüzme videoları](${tamUrl('/yuzme-videolari/')}): ${ornekVar(videolar) ? 'kısa yüzme videoları (bir kısmı örnek görüntü)' : 'derslerden kısa videolar ve fotoğraflar'}.
 

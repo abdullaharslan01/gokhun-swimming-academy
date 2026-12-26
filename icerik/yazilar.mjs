@@ -339,7 +339,7 @@ export const YAZILAR = [
       <h2>Fiyatı ne zaman sormalı?</h2>
       <p>En baştan sorabilirsiniz, ama yalnızca toplam rakamı değil neyin dahil olduğunu da öğrenin. Havuz girişi, ders süresi ve ders sayısı bilinmeden iki fiyat karşılaştırılamaz. <a href="/blog/ankara-yuzme-kursu-fiyatlari/">Ankara yüzme kursu fiyatları neye göre değişir</a> yazısında bir karşılaştırma yöntemi var.</p>
       <h2>Biz bu soruların neresindeyiz?</h2>
-      <p>Gökhun Swimming’in Eryaman’daki havuzu kapalı ve ısıtılmış, Eryaman 1-2 metro istasyonunun yanında. Batıkent’te de ders veriyoruz. Birebir ve <a href="/grup-yuzme-kursu-ankara/">küçük grup dersleri</a> var, yeni başlayanlarla sığ bölümde çalışıyoruz. Listedeki diğer soruları WhatsApp’tan bize de sorun, sizin durumunuza göre yanıtlayalım.</p>`,
+      <p>Gökhun Swimming’in Eryaman’daki havuzu kapalı ve ısıtılmış, Eryaman 1-2 metro istasyonunun yanında; yol tarifi ve dersler <a href="/eryaman-yuzme-kursu/">Eryaman yüzme kursu</a> sayfasında. Batıkent’te de ders veriyoruz. Birebir ve <a href="/grup-yuzme-kursu-ankara/">küçük grup dersleri</a> var, yeni başlayanlarla sığ bölümde çalışıyoruz. Listedeki diğer soruları WhatsApp’tan bize de sorun, sizin durumunuza göre yanıtlayalım.</p>`,
     sss: [
       ['Eryaman’daki havuza metroyla gidilir mi?', 'Evet. Ders verdiğimiz kapalı havuz Eryaman 1-2 metro istasyonunun yanında.'],
       ['Yüzme kursuna yazılmadan önce havuzu görmeli miyim?', 'Mümkünse evet. Suyun berraklığını, sığ bölümü, soyunma odalarını ve o sırada süren bir dersi görmek karar vermeyi kolaylaştırır.'],

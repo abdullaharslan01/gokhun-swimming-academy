@@ -80,6 +80,11 @@ export const HIZMETLER = [
       ['Biraz yüzebilenler için', 'Serbest stilde nefes, sırtüstü denge, kurbağalamada ayak vuruşu. Yorulmadan daha uzun yüzmek.'],
       ['Sağlık ve spor için', 'Eklemlere az yük bindiren, bütün vücudu çalıştıran düzenli antrenman. Bel ya da boyun ağrınız varsa önce doktorunuza danışın, dersi ona göre planlayalım.'],
     ],
+    hazirlik: [
+      ['Çantanız hafif olsun', 'Mayo, bone, gözlük, havlu, terlik ve duş malzemesi yeterli. Yeni bir şey almadan önce eğitmeninize sorun.'],
+      ['Yarım saat erken gelin', 'İlk gün dolabı, duşu ve havuzu bulmak zaman alır. Acele etmeden suya girmek nefesinizi de rahatlatır.'],
+      ['Sağlık durumunuzu söyleyin', 'Bel, boyun, kulak ya da kalp rahatsızlığınız varsa önce doktorunuza danışın, derse girmeden bize de haber verin.'],
+    ],
     sss: [
       ['40 yaşından sonra yüzme öğrenilir mi?', 'Evet. Yüzme her yaşta öğrenilir. Birebir derste program sizin temponuza göre ilerler; yaş değil, düzenli derse gelmek belirleyicidir.'],
       ['Yetişkinler kaç derste yüzme öğrenir?', 'Kişiden kişiye değişir. Su korkusu, daha önceki tecrübe ve derslere düzenli gelmek süreyi etkiler. İlk derste sizi suda görüp gerçekçi bir plan çıkarıyoruz.'],
@@ -104,6 +109,11 @@ export const HIZMETLER = [
       ['Kadın eğitmen', 'Dersleriniz baştan sona Nefise Hoca ile. Soru sormak, zorlandığınızı söylemek daha kolay.'],
       ['Kalabalık yok', 'Birebir ders: havuzda sizi izleyen bir grup ya da yetişmeniz gereken bir tempo yok.'],
       ['Su korkusuna özel', 'Ayağınızın yere bastığı yerde başlıyoruz. Önce nefes, sonra süzülme; güven gelmeden derine geçmiyoruz.'],
+    ],
+    hazirlik: [
+      ['Eğitmen tercihinizi baştan yazın', 'Mesajınızda Nefise Hoca ile çalışmak istediğinizi belirtin, gün ve saati ona göre bakalım.'],
+      ['Kıyafeti ders gününden önce netleştirin', 'Haşema ya da şortlu mayo giyecekseniz havuzun kuralını birlikte önceden öğrenelim.'],
+      ['Uzun saç için geniş bone alın', 'Saçınızı toplayıp boneyi evde bir kez deneyin. Silikon modeller daha dayanıklıdır.'],
     ],
     sss: [
       ['Ankara’da kadın yüzme hocası var mı?', 'Evet. Kadın öğrencilerimiz Nefise Hoca ile birebir ders alıyor. Eryaman ve Batıkent havuzlarında ders veriyoruz; uygun gün ve saat için WhatsApp’tan yazabilirsiniz.'],
@@ -130,6 +140,14 @@ export const HIZMETLER = [
       ['Güvenlik becerileri', 'Sırtüstü dinlenme, derinliği tanıma, gerektiğinde yardım istemeyi öğrenme.'],
       ['Teknik', 'Hazır olduğunda serbest stil ve sırtüstü; ilerleyen çocuklar için kurbağalama ve güvenli balıklama.'],
     ],
+    hazirlik: [
+      ['Ne olacağını önceden konuşun', 'Dersin yarış değil, suya alışma oyunlarıyla başlayacağını anlatın. Zorlandığında “dur” diyebileceğini bilsin.'],
+      ['Gözlük ve boneyi evde denesin', 'Siz yanındayken banyoda birkaç dakika taksın. Havuzda bunlara alışması kolaylaşır.'],
+      ['Aç da çok tok da gelmesin', 'Dersten önce hafif bir şey yeterli. Çantaya ders sonrası için küçük bir atıştırmalık ve yedek iç çamaşırı koyun.'],
+      ['Hastayken derse getirmeyin', 'Ateş, ishal ya da açık yara varsa havuza girmesin. Bize WhatsApp’tan haber verin.'],
+    ],
+    veliBaslik: 'Veliler için: ders sırasında ve sonrasında',
+    veliMetin: 'İlk derslerde çocuğunuzun kenara tutunması, susması ya da suya girmek istememesi sık görülür. Bu, yüzemeyeceği anlamına gelmez.\nDers sürerken yönlendirmeyi eğitmene bırakın. Kenardan gelen ikinci bir ses, çocuğun kimi dinleyeceğini karıştırır.\nÇıkışta sonucu değil cesareti övün. “Bugün yüzünü suya soktun” cümlesi, “Neden yüzmedin?” sorusundan daha çok işe yarar.\nDersi nereden izleyebileceğiniz havuzun kuralına bağlı. Bunu ön görüşmede birlikte netleştiriyoruz.',
     sss: [
       ['Çocuklar kaç yaşında yüzmeye başlamalı?', 'Teknik yüzme eğitimine genellikle 5–6 yaş civarında başlanır. Daha küçük yaşta amaç suyu sevdirmek ve temel güvenlik becerileri kazandırmaktır.'],
       ['Çocuğum suya girmek istemiyor, ne yapmalıyım?', 'Zorlamayın. İlk derslerde oyunla, sığ bölümde, çocuğun temposunda ilerliyoruz. Velinin sakin ve sabırlı tutumu çok yardımcı olur.'],
@@ -154,6 +172,11 @@ export const HIZMETLER = [
       ['Seviyeye göre gruplar', 'İlk derste herkesi suda görüp Damla’dan Usta’ya uygun seviyedeki gruba yerleştiriyoruz.'],
       ['Arkadaşla öğrenmek', 'Çocuklar birbirini görerek cesaretleniyor; oyunlar ve küçük yarışlar dersi eğlenceli kılıyor.'],
       ['Birebire geçiş her zaman açık', 'Su korkusu ağır basan ya da daha hızlı ilerlemek isteyen öğrenci, istediği an birebir derse geçebiliyor.'],
+    ],
+    hazirlik: [
+      ['Seviyenizi olduğu gibi yazın', 'Hiç bilmiyorsanız da çekinmeyin. Doğru bilgi, doğru gruba yerleşmenizi sağlar.'],
+      ['Kişi sayısını ve saatleri sorun', 'Gruplar zamanla değişebilir. Güncel kontenjanı, günleri ve saatleri WhatsApp’tan öğrenin.'],
+      ['Ders başlamadan hazır olun', 'Giyinme ve duş için yarım saat ayırın. Grup derse başladığında siz de suda olun.'],
     ],
     sss: [
       ['Grup dersleri kaç kişilik?', 'Gruplar seviyeye göre küçük tutuluyor. Güncel grup büyüklüğü ve kontenjan için WhatsApp’tan yazabilirsiniz.'],
@@ -180,6 +203,11 @@ export const HIZMETLER = [
       ['Sıfırdan öğrenenler', 'Suya alışmadan bağımsız yüzmeye; her ders küçük, ulaşılabilir bir hedefle.'],
       ['Teknik geliştirmek isteyenler', 'Nefes ritmi, vücut pozisyonu, kulaç ve ayak vuruşu. Video ile hatayı birlikte görme.'],
     ],
+    hazirlik: [
+      ['Tek bir hedef seçin', '“Denizde rahat etmek” ya da “serbest stilde nefes almak” gibi. Programı bunun üzerine kuruyoruz.'],
+      ['İki üç uygun saat yazın', 'Birden fazla seçenek verirseniz gün ve saati daha çabuk buluruz.'],
+      ['Sizi korkutan şeyi anlatın', 'Suda kötü bir deneyim yaşadıysanız derse girmeden söyleyin. Nereden başlayacağımızı bu belirler.'],
+    ],
     sss: [
       ['Özel yüzme dersi mi grup dersi mi?', 'Su korkusu varsa, hiç bilmiyorsanız ya da kısa sürede ilerlemek istiyorsanız birebir ders daha verimlidir. Eğitmen bütün ders boyunca yalnızca sizinle ilgilenir.'],
       ['Özel yüzme dersi fiyatları ne kadar?', 'Ücretler paket ve havuza göre değişiyor. Güncel bilgiyi WhatsApp’tan yazarak hemen alabilirsiniz.'],
@@ -188,6 +216,29 @@ export const HIZMETLER = [
     yazilar: ['ozel-ders-mi-grup-dersi-mi', 'su-korkusu-nasil-yenilir', 'eryamanda-yuzme-kursu-secerken'],
   },
 ];
+
+// Semt sayfası: /eryaman-yuzme-kursu/ (Batıkent havuzunun adı ve adresi netleşince aynı düzende ikinci bir sayfa açılabilir)
+export const ERYAMAN = {
+  seoBaslik: 'Eryaman Yüzme Kursu | Etimesgut – Gökhun Swimming',
+  aciklama: 'Eryaman 1-2 metro istasyonunun yanındaki kapalı, ısıtılmış havuzda yetişkin, kadın ve çocuklara yüzme dersi. Ulaşım, dersler ve kayıt bilgisi.',
+  baslik: 'Eryaman’da yüzme kursu: metronun yanında, kapalı havuzda',
+  vurgu: 'yüzme',
+  giris: 'Eryaman’daki derslerimiz, Eryaman 1-2 metro istasyonunun yanındaki kapalı ve ısıtılmış havuzda. Yetişkinlere, kadınlara ve çocuklara birebir ya da küçük grupla ders veriyoruz. Hiç bilmiyorsanız sığ bölümde, ayağınız yere basarken başlıyorsunuz.',
+  gorsel: 'img/foto/serbest.webp',
+  gorselAlt: 'Kulvarda serbest stil yüzen yüzücü',
+  ulasimBaslik: 'Eryaman havuzuna nasıl gelinir?',
+  ulasim: [
+    ['Kızılay ve Batıkent yönünden', 'Törekent yönüne giden metroya binin, Eryaman 1-2 istasyonunda inin. Kızılay’dan gelirken genellikle aktarma gerekmez; güncel sefer bilgisi EGO’nun sitesinde.'],
+    ['Sincan ve Törekent yönünden', 'Batıkent yönüne giden metroya binin, yine Eryaman 1-2 istasyonunda inin.'],
+    ['Arabayla', 'Yol tarifini haritadan açın. Otoparkı ve havuzun girişini ders gününden önce WhatsApp’tan sorarsanız ilk gün aramazsınız.'],
+  ],
+  sss: [
+    ['Eryaman’da kışın yüzme dersi alınır mı?', 'Evet. Eryaman’daki havuz kapalı ve ısıtılmış. Bakım ve resmî tatil günleri olabileceği için ders gününüzü önceden birlikte belirliyoruz.'],
+    ['Eryaman’da çocuklar için yüzme dersi var mı?', 'Var. Teknik eğitime genellikle 5–6 yaş civarında başlıyoruz. Suya alışması gereken çocuklarla oyunla, sığ bölümde çalışıyoruz.'],
+    ['Eryaman’da kadın yüzme eğitmeniyle ders alabilir miyim?', 'Kadın öğrencilerimiz Nefise Hoca ile birebir çalışabiliyor. Eryaman için uygun gün ve saatleri WhatsApp’tan sorabilirsiniz.'],
+    ['Batıkent’te oturuyorum, Eryaman’a mı gelmeliyim?', 'Batıkent’te de ders veriyoruz. Batıkent ile Eryaman 1-2 aynı metro hattında olduğu için saatinize hangisi uyuyorsa onu seçebilirsiniz.'],
+  ],
+};
 
 // Ana sayfadaki sık sorulan sorular (FAQPage şeması da buradan üretilir)
 export const SSS = [

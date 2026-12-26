@@ -9,7 +9,7 @@ import { BlogBolumu } from './blog';
 const MENU = [
   ['Medya', [['galeri', 'Fotoğraflar', '/galeri/'], ['videolar', 'Videolar', '/yuzme-videolari/'], ['gelisimler', 'Öğrenci gelişimleri', '/ogrenci-gelisimleri/']]],
   ['Yazılar', [['yazilar', 'Blog', '/blog/']]],
-  ['Sayfalar', [['ana', 'Ana sayfa', '/'], ['hizmetler', 'Ders sayfaları', null], ['egitmenler', 'Eğitmenler', '/#egitmenler'], ['seviyeler', 'Seviyeler', '/#seviyeler'], ['sss', 'Sık sorulanlar', '/#sss'], ['kayitAdimlari', 'Kayıt adımları', '/'], ['dersAkisi', 'Ders akışı', '/'], ['havuzlar', 'Havuzlar', '/#havuzlar']]],
+  ['Sayfalar', [['ana', 'Ana sayfa', '/'], ['hizmetler', 'Ders sayfaları', null], ['eryaman', 'Eryaman sayfası', '/eryaman-yuzme-kursu/'], ['egitmenler', 'Eğitmenler', '/#egitmenler'], ['seviyeler', 'Seviyeler', '/#seviyeler'], ['sss', 'Sık sorulanlar', '/#sss'], ['kayitAdimlari', 'Kayıt adımları', '/'], ['dersAkisi', 'Ders akışı', '/'], ['havuzlar', 'Havuzlar', '/#havuzlar']]],
   ['Ayarlar', [['site', 'İletişim bilgileri', '/#iletisim']]],
 ];
 const BILGI = Object.fromEntries(MENU.flatMap(([, l]) => l.map(([k, ad, yol]) => [k, { ad, yol }])));

@@ -7,6 +7,9 @@ import { Ik, Logo, WaDugme, fotoSet } from './kabuk';
 
 export const yayindakiYazilar = () => icerik().yazilar.filter(yayinda).sort((a, b) => (b.tarih || '').localeCompare(a.tarih || ''));
 
+// Yazı panelden silinir ya da taslağa alınırsa sabit bağlantısı da gizlensin
+const yaziVar = (slug) => yayindakiYazilar().some((y) => y.slug === slug);
+
 // Yatay şerit: kaydırma çubuğu yok, iki yanda oklar (site.js davranışı bağlar)
 export const Serit = ({ children }) => (
   <div className="serit">
@@ -121,6 +124,55 @@ export function ReelSeridi() {
     </Serit>
   );
 }
+
+// Ders sayfasındaki "İlk dersten önce" listesi; çocuk sayfasında yanında velilere not
+export function HazirlikBolumu({ h }) {
+  const veli = (h.veliMetin || '').split('\n').map((p) => p.trim()).filter(Boolean);
+  if (!h.hazirlik?.length && !veli.length) return null;
+  return (
+    <section className="bolum" aria-label="Derse hazırlık"><div className={`kap${veli.length && h.hazirlik?.length ? ' hazirlik' : ''}`}>
+      {h.hazirlik?.length ? (
+        <div>
+          <BolumBas sinif="bolum__bas--sol" ikon="ok" kicker="Hazırlık" baslik="İlk dersten önce" />
+          <ul className="hazirlik__liste">{h.hazirlik.map((m, i) => <li key={i}><Ik ad="ok" /><div><h3>{m.baslik}</h3><p>{m.metin}</p></div></li>)}</ul>
+          {yaziVar('yuzme-cantasinda-neler-olmali') ? <p className="kucuk">Çantada ne olmalı? <a href="/blog/yuzme-cantasinda-neler-olmali/">İlk ders kontrol listesi →</a></p> : null}
+        </div>
+      ) : null}
+      {veli.length ? <aside className="veli" aria-label="Velilere not"><h2>{h.veliBaslik || 'Veliler için'}</h2>{veli.map((p, i) => <p key={i}>{p}</p>)}</aside> : null}
+    </div></section>
+  );
+}
+
+// Ders ders "ücret sor": düğme, WhatsApp asistanını o ders seçili açar
+export function UcretBolumu({ baslik, aciklama, sinif = '' }) {
+  const { hizmetler } = icerik();
+  return (
+    <section className={`bolum ${sinif}`.trim()} id="ucretler" aria-labelledby="ucret-b"><div className="kap kap--dar">
+      <BolumBas ikon="wa" kicker="Ücret ve kayıt" baslik={baslik} aciklama={aciklama} id="ucret-b" />
+      <ul className="ucretler">
+        {hizmetler.map((h) => (
+          <li key={h.slug}>
+            <div><h3><a href={`/${h.slug}/`}>{h.kart || h.menu}</a></h3>{h.kartAlt ? <p>{h.kartAlt}</p> : null}</div>
+            <WaDugme tur={h.tur} mesaj={`Merhaba, web sitenizden yazıyorum. “${h.kart || h.menu}” sayfasındaki dersler için ücret ve kayıt bilgisi alabilir miyim?`}>Ücret sor<span className="gizli">: {h.kart || h.menu}</span></WaDugme>
+          </li>
+        ))}
+      </ul>
+      {yaziVar('ankara-yuzme-kursu-fiyatlari') ? <p className="kucuk orta">Teklifleri karşılaştırmak için: <a href="/blog/ankara-yuzme-kursu-fiyatlari/">Yüzme kursu fiyatı neye göre değişir?</a></p> : null}
+    </div></section>
+  );
+}
+
+export const HavuzKarti = ({ h, children }) => (
+  <article className="havuz-kart">
+    {h.gomulu ? (
+      <div className="harita">
+        <button type="button" className="btn btn--cizgi" data-harita={h.gomulu} data-baslik={`${h.ad} haritası`} aria-label={`Haritayı göster: ${h.ad}`}><Ik ad="pin" />Haritayı göster</button>
+        <small>Harita Google’dan yüklenir.</small>
+      </div>
+    ) : null}
+    <div><h3>{h.ad}</h3><p className="adres"><Ik ad="pin" />{h.adres}</p><p>{h.not}</p>{h.harita ? <a className="baglanti" href={h.harita} target="_blank" rel="noopener">Yol tarifi al<Ik ad="sag" /></a> : null}{children}</div>
+  </article>
+);
 
 // Öğrenci gelişimi: ilk ders ↔ bugün kareleri, sekme ve oklarla
 export function GelisimKarti({ g }) {

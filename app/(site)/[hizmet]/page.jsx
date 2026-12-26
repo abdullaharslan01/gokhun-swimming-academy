@@ -3,7 +3,7 @@ import { icerik } from '@/lib/depo';
 import { ornekVar } from '@/lib/akis';
 import { meta, tamUrl, isletmeSemasi, kisiSemalari, sssSemasi, kirintiSemasi, KIMLIK } from '@/lib/seo';
 import { Sayfa, Ik, WaDugme, Vurgulu, fotoSet } from '@/components/kabuk';
-import { BolumBas, SeviyeBolumu, EgitmenKarti, ReelSeridi, SssBolumu, YaziKarti, yayindakiYazilar } from '@/components/bolumler';
+import { BolumBas, SeviyeBolumu, HazirlikBolumu, EgitmenKarti, ReelSeridi, SssBolumu, YaziKarti, yayindakiYazilar } from '@/components/bolumler';
 
 const bul = async (params) => { const { hizmet } = await params; return icerik().hizmetler.find((h) => h.slug === hizmet); };
 
@@ -59,6 +59,7 @@ export default async function HizmetSayfasi({ params }) {
           <ReelSeridi />
         </div></section>
       ) : null}
+      <HazirlikBolumu h={h} />
       <SssBolumu liste={h.sss} />
       {ilgili.length ? (
         <section className="bolum bolum--acik"><div className="kap">

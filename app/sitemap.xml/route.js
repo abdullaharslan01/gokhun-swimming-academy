@@ -10,7 +10,7 @@ export function GET() {
   // Yalnız örnek kartlar varken gelişimler sayfası arama motorlarına verilmez (Pages demosu sayfaları buradan gezdiği için orada kalır)
   const gelisim = gercekGelisim(v.gelisimler) || process.env.TEK_SAYFA === '1';
   const yollar = [
-    ['/'], ...v.hizmetler.map((h) => [`/${h.slug}/`]),
+    ['/'], ...v.hizmetler.map((h) => [`/${h.slug}/`]), ['/eryaman-yuzme-kursu/'],
     ...(gelisim ? [['/ogrenci-gelisimleri/']] : []), ['/galeri/'], ['/yuzme-videolari/'], ['/blog/'], ['/gizlilik/'],
     ...yayindakiYazilar().map((y) => [`/blog/${y.slug}/`, y.guncelleme?.slice(0, 10) || y.tarih]),
   ];

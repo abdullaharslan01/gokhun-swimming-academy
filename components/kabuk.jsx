@@ -123,6 +123,8 @@ function HavuzAlt() {
           </div>
           <nav aria-label="Dersler"><h3>Dersler</h3><ul>{hizmetler.map((h) => <li key={h.slug}><a href={`/${h.slug}/`}>{buyukBas(h.baslik.split(':')[0].replace('Ankara’da ', ''))}</a></li>)}</ul></nav>
           <nav aria-label="Site"><h3>Keşfet</h3><ul>
+            <li><a href="/eryaman-yuzme-kursu/">Eryaman yüzme kursu</a></li>
+            <li><a href="/#ucretler">Ücret ve kayıt</a></li>
             <li><a href="/ogrenci-gelisimleri/">Öğrenci gelişimleri</a></li>
             <li><a href="/galeri/">Fotoğraf galerisi</a></li>
             <li><a href="/yuzme-videolari/">Yüzme videoları</a></li>
